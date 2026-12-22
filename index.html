@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gym Membership Registration</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; display: flex; justify-content: center; }
+    .card { background: #fff; max-width: 420px; width: 100%; padding: 25px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+    h2 { margin-top: 0; color: #111; text-align: center; }
+    label { display: block; margin-top: 14px; font-weight: bold; font-size: 14px; color: #333; }
+    input, select { width: 100%; padding: 12px; margin-top: 6px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 15px; }
+    .pack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .pack-btn { border: 2px solid #ddd; padding: 12px; border-radius: 10px; text-align: center; cursor: pointer; font-weight: bold; background: #fafafa; }
+    .pack-btn.active { border-color: #16a34a; background: #dcfce7; color: #15803d; }
+    #qr-section { display: none; text-align: center; margin-top: 20px; padding: 15px; background: #f8fafc; border-radius: 12px; border: 1px dashed #94a3b8; }
+    #qr-section img { width: 180px; height: 180px; margin: 10px 0; }
+    button.submit-btn { width: 100%; padding: 14px; background: #111; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; margin-top: 20px; cursor: pointer; }
+    button.submit-btn:disabled { background: #888; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <!-- STEP 1: DETAILS -->
+  <div id="step1">
+    <h2>💪 Demo Fitness Club</h2>
+    <p style="text-align:center; color:#666; font-size:14px;">Register below to get started</p>
+    
+    <label>Full Name</label>
+    <input type="text" id="name" placeholder="Enter your name" required>
+    
+    <label>Mobile Number (WhatsApp)</label>
+    <input type="tel" id="mobile" placeholder="e.g. 9876543210" required>
+    
+    <label>Age</label>
+    <input type="number" id="age" placeholder="e.g. 24" required>
+    
+    <label>Experience Level</label>
+    <select id="experience">
+      <option value="New to Gym">New to Gym</option>
+      <option value="Experienced">Experienced</option>
+    </select>
+    
+    <button class="submit-btn" onclick="goToStep2()">Next →</button>
+  </div>
+
+  <!-- STEP 2: 4 PACKS & QR -->
+  <div id="step2" class="hidden">
+    <h2 id="welcome-msg">Welcome! 🎉</h2>
+    <p style="text-align:center; color:#555; font-size:14px;">Choose your membership pack:</p>
+    
+    <div class="pack-grid">
+      <div class="pack-btn" onclick="selectPack(this, 'Monthly - ₹500', 500)">Monthly<br>₹500</div>
+      <div class="pack-btn" onclick="selectPack(this, 'Quarterly - ₹1,400', 1400)">Quarterly<br>₹1,400</div>
+      <div class="pack-btn" onclick="selectPack(this, '6-Monthly - ₹2,500', 2500)">6-Monthly<br>₹2,500</div>
+      <div class="pack-btn" onclick="selectPack(this, 'Yearly - ₹4,500', 4500)">Yearly<br>₹4,500</div>
+    </div>
+
+    <div id="qr-section">
+      <div style="font-weight:bold; color:#111;" id="pay-title">Scan & Pay ₹500</div>
+      <img id="qr-img" src="" alt="UPI QR Code">
+      <div style="font-size:12px; color:#666;">Scan with GPay, PhonePe, or Paytm</div>
+    </div>
+
+    <button class="submit-btn" id="submit-btn" onclick="submitForm()">I Have Paid — Complete Registration</button>
+  </div>
+
+  <!-- STEP 3: SUCCESS -->
+  <div id="step3" class="hidden" style="text-align:center; padding: 20px 0;">
+    <h2>✅ Registration Complete!</h2>
+    <p style="color:#555;">Your membership is active and your dates have been recorded.</p>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzh2CDYgWD7Gs_E7SHdEbugpzprZrKr8XOM5mjjBv4oYdHcA1fKr-SwVLnVFco2GxUY/exec";
+  const GYM_UPI_ID = "yourname@okicici";
+  const GYM_NAME = "Demo Fitness Club";
+
+  let selectedPack = "";
+
+  function goToStep2() {
+    const name = document.getElementById('name').value.trim();
+    const mobile = document.getElementById('mobile').value.trim();
+    const age = document.getElementById('age').value.trim();
+    if (!name || !mobile || !age) { alert("Please fill all details!"); return; }
+    
+    document.getElementById('welcome-msg').innerText = "Welcome, " + name + "! 💪";
+    document.getElementById('step1').classList.add('hidden');
+    document.getElementById('step2').classList.remove('hidden');
+  }
+
+  function selectPack(el, packName, amount) {
+    document.querySelectorAll('.pack-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    selectedPack = packName;
+
+    const upiLink = `upi://pay?pa=${GYM_UPI_ID}&pn=${encodeURIComponent(GYM_NAME)}&am=${amount}&cu=INR`;
+    document.getElementById('qr-img').src = `https://qrserver.com{encodeURIComponent(upiLink)}`;
+    document.getElementById('pay-title').innerText = "Scan & Pay ₹" + amount;
+    document.getElementById('qr-section').style.display = "block";
+  }
+
+  function submitForm() {
+    if (!selectedPack) { alert("Please select a pack first!"); return; }
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.innerText = "Saving...";
+
+    const payload = {
+      name: document.getElementById('name').value.trim(),
+      mobile: document.getElementById('mobile').value.trim(),
+      age: document.getElementById('age').value.trim(),
+      experience: document.getElementById('experience').value,
+      pack: selectedPack
+    };
+
+    fetch(SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(() => {
+      document.getElementById('step2').classList.add('hidden');
+      document.getElementById('step3').classList.remove('hidden');
+    }).catch(err => {
+      alert("Error saving data.");
+      btn.disabled = false;
+    });
+  }
+</script>
+</body>
+</html>

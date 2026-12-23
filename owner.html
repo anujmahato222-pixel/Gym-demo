@@ -14,6 +14,9 @@
     .stat-card { background: #1e293b; padding: 14px; border-radius: 12px; text-align: center; }
     .stat-num { font-size: 22px; font-weight: bold; color: #38bdf8; }
     .stat-label { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; background: #1e293b; padding: 6px; border-radius: 12px; }
+    .tab-btn { padding: 10px; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; background: transparent; color: #94a3b8; }
+    .tab-btn.active { background: #38bdf8; color: #0f172a; }
     .search-box { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #fff; box-sizing: border-box; font-size: 15px; margin-bottom: 16px; }
     .member-card { background: #1e293b; padding: 16px; border-radius: 12px; margin-bottom: 12px; border-left: 4px solid #f59e0b; }
     .member-card.approved { border-left-color: #22c55e; }
@@ -27,7 +30,7 @@
     .btn-wa { background: #16a34a; color: #fff; }
     .btn-proof { background: #3b82f6; color: #fff; }
     .btn-approve { background: #10b981; color: #052e16; }
-    .btn-remove { background: #ef4444; color: #fff; }
+    .btn-remove { background: #ef4444; color: #fff; grid-column: span 2; }
     .btn-disabled { background: #334155; color: #64748b; pointer-events: none; }
     #pin-screen { max-width: 340px; margin: 80px auto; background: #1e293b; padding: 25px; border-radius: 16px; text-align: center; }
     #pin-input { width: 100%; padding: 12px; font-size: 20px; text-align: center; letter-spacing: 6px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; box-sizing: border-box; margin: 15px 0; }
@@ -55,7 +58,7 @@
   <div class="stats">
     <div class="stat-card">
       <div class="stat-num" id="total-count">0</div>
-      <div class="stat-label">Total Members</div>
+      <div class="stat-label">Total</div>
     </div>
     <div class="stat-card">
       <div class="stat-num" id="approved-count" style="color:#4ade80;">0</div>
@@ -63,8 +66,14 @@
     </div>
     <div class="stat-card">
       <div class="stat-num" id="pending-count" style="color:#fbbf24;">0</div>
-      <div class="stat-label">Pending Check</div>
+      <div class="stat-label">Pending</div>
     </div>
+  </div>
+
+  <!-- SEPARATE TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-approved" onclick="switchTab('approved')">✅ Approved (<span id="tab-app-num">0</span>)</button>
+    <button class="tab-btn" id="tab-pending" onclick="switchTab('pending')">⏳ Pending (<span id="tab-pen-num">0</span>)</button>
   </div>
 
   <input type="text" class="search-box" id="search" placeholder="🔍 Search member by name or mobile..." oninput="renderList()">
@@ -77,6 +86,7 @@
   const SCRIPT_URL = atob("aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6aDJDRFlnV0Q3R3NfRTdTSGRFYnVncHpwclpyS3I4WE9NNW1qakJ2NG9ZZEhjQTFmS3ItU3dWTG5WRmNvMkd4VVkvZXhlYw==");
   const WA_BASE = atob("aHR0cHM6Ly93YS5tZS85MQ==");
   let allMembers = [];
+  let currentTab = "approved";
 
   function unlock() {
     if (document.getElementById('pin-input').value === OWNER_PIN) {
@@ -86,6 +96,13 @@
     } else {
       alert("Wrong PIN!");
     }
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.getElementById('tab-approved').classList.toggle('active', tab === 'approved');
+    document.getElementById('tab-pending').classList.toggle('active', tab === 'pending');
+    renderList();
   }
 
   async function loadMembers() {
@@ -102,10 +119,13 @@
   }
 
   function updateStats() {
-    document.getElementById('total-count').innerText = allMembers.length;
     const approved = allMembers.filter(m => m.status === "Approved").length;
+    const pending = allMembers.length - approved;
+    document.getElementById('total-count').innerText = allMembers.length;
     document.getElementById('approved-count').innerText = approved;
-    document.getElementById('pending-count').innerText = allMembers.length - approved;
+    document.getElementById('pending-count').innerText = pending;
+    document.getElementById('tab-app-num').innerText = approved;
+    document.getElementById('tab-pen-num').innerText = pending;
   }
 
   async function handleAction(action, rowNum, memberName) {
@@ -135,9 +155,14 @@
     const list = document.getElementById('member-list');
     list.innerHTML = "";
 
-    const filtered = allMembers.filter(m => m.name.toLowerCase().includes(q) || m.mobile.includes(q));
+    const tabFiltered = allMembers.filter(m => {
+      const isApproved = m.status === "Approved";
+      return currentTab === "approved" ? isApproved : !isApproved;
+    });
+
+    const filtered = tabFiltered.filter(m => m.name.toLowerCase().includes(q) || m.mobile.includes(q));
     if (filtered.length === 0) {
-      list.innerHTML = "<p style='text-align:center; color:#94a3b8;'>No members found.</p>";
+      list.innerHTML = `<p style='text-align:center; color:#94a3b8;'>No ${currentTab} members found.</p>`;
       return;
     }
 
@@ -166,8 +191,8 @@
               : `<span class="btn btn-disabled">No Screenshot</span>`}
             ${isApproved 
               ? `<a class="btn btn-wa" href="${waLink}" target="_blank">💬 WhatsApp Reminder</a>`
-              : `<button class="btn btn-approve" onclick="handleAction('approve', ${m.row}, '${m.name.replace(/'/g, "\\'")}')">✅ Approve</button>`}
-            <button class="btn btn-remove" style="grid-column: span 2;" onclick="handleAction('delete', ${m.row}, '${m.name.replace(/'/g, "\\'")}')">🗑️ Remove Application</button>
+              : `<button class="btn btn-approve" onclick="handleAction('approve', ${m.row}, '${m.name.replace(/'/g, "\\'")}')">✅ Approve</button>
+                 <button class="btn btn-remove" onclick="handleAction('delete', ${m.row}, '${m.name.replace(/'/g, "\\'")}')">🗑️ Remove Application</button>`}
           </div>
         </div>
       `;

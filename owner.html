@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -38,7 +38,7 @@
 <!-- PIN LOCK SCREEN -->
 <div id="pin-screen">
   <h2>🔒 Owner Login</h2>
-  <p style="color:#94a3b8; font-size:14px;">Enter 4-digit Owner PIN (Demo: 1234)</p>
+  <p style="color:#94a3b8; font-size:14px;">Enter 4-digit Owner PIN</p>
   <input type="password" id="pin-input" maxlength="4" placeholder="••••">
   <button class="login-btn" onclick="unlock()">Open Dashboard</button>
 </div>
@@ -76,13 +76,22 @@
   const WA_BASE = atob("aHR0cHM6Ly93YS5tZS85MQ==");
   let allMembers = [];
 
+  function cleanDate(dateStr) {
+    if (!dateStr) return "";
+    const d = new Date(dateStr);
+    if (!isNaN(d.getTime())) {
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+    return String(dateStr).split(" 00:")[0];
+  }
+
   function unlock() {
     if (document.getElementById('pin-input').value === OWNER_PIN) {
       document.getElementById('pin-screen').classList.add('hidden');
       document.getElementById('dashboard').classList.remove('hidden');
       loadMembers();
     } else {
-      alert("Wrong PIN! (Use 1234 for demo)");
+      alert("Wrong PIN!");
     }
   }
 
@@ -125,8 +134,11 @@
       const hasUtr = m.utr && m.utr !== "Not entered";
       const isVerified = hasScreenshot || hasUtr;
 
+      const sDate = cleanDate(m.startDate);
+      const eDate = cleanDate(m.endDate);
+
       const cleanMobile = m.mobile.replace(/\D/g, '').slice(-10);
-      const waMsg = encodeURIComponent(`Hi ${m.name}, your membership (${m.pack}) at Demo Fitness Club expires on ${m.endDate}. Please renew to continue!`);
+      const waMsg = encodeURIComponent(`Hi ${m.name}, your membership (${m.pack}) at Demo Fitness Club expires on ${eDate}. Please renew to continue!`);
       const waLink = `${WA_BASE}${cleanMobile}?text=${waMsg}`;
 
       list.innerHTML += `
@@ -137,7 +149,7 @@
           </div>
           <div class="details">
             📦 <b>Pack:</b> ${m.pack}<br>
-            📅 <b>Valid:</b> ${m.startDate} → <b>${m.endDate}</b><br>
+            📅 <b>Valid:</b> ${sDate} → <b>${eDate}</b><br>
             📱 <b>Mobile:</b> ${m.mobile} · 🧾 <b>UTR:</b> ${m.utr}
           </div>
           <div class="actions">

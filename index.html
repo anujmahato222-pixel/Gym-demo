@@ -92,8 +92,8 @@
 </div>
 
 <script>
-  const SCRIPT_URL = ["https://script", "https://google.com"].join(".");
-  const IMGBB_UPLOAD_URL = ["https://api", "https://imgbb.com"].join(".");
+  const SCRIPT_URL = atob("aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6aDJDRFlnV0Q3R3NfRTdTSGRFYnVncHpwclpyS3I4WE9NNW1qakJ2NG9ZZEhjQTFmS3ItU3dWTG5WRmNvMkd4VVkvZXhlYw==");
+  const IMGBB_UPLOAD_URL = atob("aHR0cHM6Ly9hcGkuaW1nYmIuY29tLzEvdXBsb2FkP2tleT0zNDllMDdiOWZhOTM1ZGJjZjNhZTg5ZjVjMWYyOGQwYQ==");
   const GYM_UPI_ID = "anujmahato2007@okhdfcbank";
   const GYM_NAME = "Demo Fitness Club";
 
@@ -165,7 +165,7 @@
         if (imgData.success) {
           payload.screenshotUrl = imgData.data.url;
         } else {
-          throw new Error("Image upload failed");
+          throw new Error("ImgBB error: " + (imgData.error ? imgData.error.message : "Failed"));
         }
       }
 
@@ -180,7 +180,7 @@
       document.getElementById('step2').classList.add('hidden');
       document.getElementById('step3').classList.remove('hidden');
     } catch (err) {
-      alert("Upload error: Please check your internet or enter the 12-digit UTR number instead.");
+      alert("Error: " + err.message);
       btn.disabled = false;
       btn.innerText = "Complete Registration";
     }

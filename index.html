@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -15,8 +15,10 @@
     .pack-btn.active { border-color: #16a34a; background: #dcfce7; color: #15803d; }
     #qr-section { display: none; text-align: center; margin-top: 20px; padding: 15px; background: #f8fafc; border-radius: 12px; border: 1px dashed #94a3b8; }
     #qr-section img { width: 180px; height: 180px; margin: 10px 0; }
+    .proof-box { text-align: left; margin-top: 15px; padding-top: 15px; border-top: 1px solid #e2e8f0; }
+    .or-divider { text-align: center; font-size: 12px; font-weight: bold; color: #64748b; margin: 10px 0; }
     button.submit-btn { width: 100%; padding: 14px; background: #111; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; margin-top: 20px; cursor: pointer; }
-    button.submit-btn:disabled { background: #888; }
+    button.submit-btn:disabled { background: #94a3b8; cursor: not-allowed; }
     .hidden { display: none; }
   </style>
 </head>
@@ -62,15 +64,25 @@
       <div style="font-weight:bold; color:#111;" id="pay-title">Scan & Pay ₹500</div>
       <img id="qr-img" src="" alt="UPI QR Code">
       <div style="font-size:12px; color:#666;">Scan with GPay, PhonePe, or Paytm</div>
+
+      <div class="proof-box">
+        <label style="margin-top:0;">Enter 12-Digit UPI Ref / UTR No.</label>
+        <input type="text" id="utr" maxlength="12" placeholder="e.g. 412345678901" oninput="checkProof()">
+        
+        <div class="or-divider">— OR —</div>
+        
+        <label style="margin-top:0;">Upload Payment Screenshot</label>
+        <input type="file" id="screenshot" accept="image/*" onchange="checkProof()">
+      </div>
     </div>
 
-    <button class="submit-btn" id="submit-btn" onclick="submitForm()">I Have Paid — Complete Registration</button>
+    <button class="submit-btn" id="submit-btn" onclick="submitForm()" disabled>Complete Registration</button>
   </div>
 
   <!-- STEP 3: SUCCESS -->
   <div id="step3" class="hidden" style="text-align:center; padding: 20px 0;">
     <h2>✅ Registration Complete!</h2>
-    <p style="color:#555;">Your membership is active and your dates have been recorded.</p>
+    <p style="color:#555;">Your payment proof has been submitted and your membership dates are recorded.</p>
   </div>
 </div>
 
@@ -101,22 +113,52 @@
     document.getElementById('qr-img').src = `https://qrserver.com{encodeURIComponent(upiLink)}`;
     document.getElementById('pay-title').innerText = "Scan & Pay ₹" + amount;
     document.getElementById('qr-section').style.display = "block";
+    checkProof();
+  }
+
+  function checkProof() {
+    const utr = document.getElementById('utr').value.replace(/\D/g, '');
+    document.getElementById('utr').value = utr;
+    const hasFile = document.getElementById('screenshot').files.length > 0;
+    const btn = document.getElementById('submit-btn');
+
+    if (selectedPack && (utr.length === 12 || hasFile)) {
+      btn.disabled = false;
+    } else {
+      btn.disabled = true;
+    }
   }
 
   function submitForm() {
-    if (!selectedPack) { alert("Please select a pack first!"); return; }
     const btn = document.getElementById('submit-btn');
     btn.disabled = true;
-    btn.innerText = "Saving...";
+    btn.innerText = "Uploading & Saving...";
 
+    const fileInput = document.getElementById('screenshot');
     const payload = {
       name: document.getElementById('name').value.trim(),
       mobile: document.getElementById('mobile').value.trim(),
       age: document.getElementById('age').value.trim(),
       experience: document.getElementById('experience').value,
-      pack: selectedPack
+      pack: selectedPack,
+      utr: document.getElementById('utr').value.trim()
     };
 
+    if (fileInput.files.length > 0) {
+      const file = fileInput.files[0];
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        payload.screenshotBase64 = e.target.result.split(',')[1];
+        payload.screenshotType = file.type;
+        sendToSheet(payload);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      sendToSheet(payload);
+    }
+  }
+
+  function sendToSheet(payload) {
     fetch(SCRIPT_URL, {
       method: "POST",
       mode: "no-cors",
@@ -127,7 +169,7 @@
       document.getElementById('step3').classList.remove('hidden');
     }).catch(err => {
       alert("Error saving data.");
-      btn.disabled = false;
+      document.getElementById('submit-btn').disabled = false;
     });
   }
 </script>

@@ -36,14 +36,14 @@
     .m-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
     .avatar{width:44px;height:44px;border-radius:50%;background:#e5e7eb;color:#6b7280;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:15px;overflow:hidden;flex-shrink:0;border:2px solid #f3f4f6}
     .avatar img{width:100%;height:100%;object-fit:cover}
-    .status-tag{font-size:11px;font-weight:bold;padding:4px 10px;border-radius:12px}
+    .status-tag{font-size:11px;font-weight:bold;padding:4px 10px;border-radius:12px;white-space:nowrap}
     .tag-active{background:#dcfce7;color:#15803d}
     .tag-due{background:#fee2e2;color:#b91c1c}
     .tag-soon{background:#fef3c7;color:#b45309}
     .m-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid #f3f4f6}
     .sm-btn{padding:7px 10px;border-radius:8px;font-size:12px;font-weight:bold;border:none;cursor:pointer;text-decoration:none;display:inline-block}
-    .bottom-nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:460px;background:#bef264;padding:6px;border-radius:30px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;box-shadow:0 8px 24px rgba(0,0,0,0.18);z-index:50}
-    .nav-item{border:none;background:transparent;padding:8px 4px;border-radius:24px;font-size:11px;font-weight:bold;color:#1a2e05;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+    .bottom-nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:460px;background:#bef264;padding:6px;border-radius:30px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;box-shadow:0 8px 24px rgba(0,0,0,0.18);z-index:50}
+    .nav-item{border:none;background:transparent;padding:8px 2px;border-radius:24px;font-size:11px;font-weight:bold;color:#1a2e05;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}
     .nav-item.active{background:#18181b;color:#fff}
     .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
     .modal-box{background:#fff;width:100%;max-width:420px;border-radius:20px;padding:20px;max-height:90vh;overflow-y:auto}
@@ -130,11 +130,17 @@
     <div id="pending-list"></div>
   </div>
 
+  <div id="view-history" class="hidden">
+    <h2 style="margin:0 0 12px;font-size:20px">💳 Payment History</h2>
+    <input type="text" class="search-box" id="hist-search" placeholder="🔍 Search payment by name or mode..." oninput="renderHistory()">
+    <div id="history-list"></div>
+  </div>
+
   <div class="bottom-nav">
     <button class="nav-item active" id="nav-dashboard" onclick="switchNav('dashboard')"><span>🏠</span>Dashboard</button>
     <button class="nav-item" id="nav-members" onclick="switchNav('members')"><span>👥</span>Members</button>
     <button class="nav-item" id="nav-pending" onclick="switchNav('pending')"><span>⏳</span>Pending (<span id="nav-pen-cnt">0</span>)</button>
-    <button class="nav-item" id="nav-qr" onclick="openQrModal()"><span>📱</span>Show QR</button>
+    <button class="nav-item" id="nav-history" onclick="switchNav('history')"><span>💳</span>History</button>
   </div>
 </div>
 
@@ -147,12 +153,10 @@
     <label>Select Member</label>
     <select id="pay-member-select" onchange="onPayMemberChange()"></select>
     <div id="pay-summary" style="background:#f3f4f6;padding:10px;border-radius:10px;font-size:12px;margin-top:8px;color:#374151"></div>
-
     <div style="margin-top:10px;display:flex;align-items:center;gap:8px;background:#fefce8;padding:10px;border-radius:10px;border:1px solid #fef08a">
       <input type="checkbox" id="pay-is-renewal" style="width:auto;margin:0" checked onchange="toggleRenewPack()">
       <label for="pay-is-renewal" style="margin:0;font-size:12px;color:#854d0e">This is a renewal — also extend the plan</label>
     </div>
-
     <div id="renew-pack-box">
       <label>Select Renewal Plan</label>
       <select id="pay-pack" onchange="onRenewPackChange()">
@@ -162,19 +166,12 @@
         <option value="Yearly - ₹4,500" data-days="365" data-price="4500">Yearly - ₹4,500 (365 days)</option>
       </select>
     </div>
-
     <label>Amount Received (₹)</label>
     <input type="number" id="pay-amount" placeholder="e.g. 500">
-
     <label>Payment Method</label>
-    <select id="pay-method">
-      <option value="Cash">Cash</option>
-      <option value="UPI">UPI</option>
-    </select>
-
+    <select id="pay-method"><option value="Cash">Cash</option><option value="UPI">UPI</option></select>
     <label>Reference (Optional)</label>
     <input type="text" id="pay-ref" placeholder="UPI ref, receipt no.">
-
     <button class="primary-btn" id="btn-submit-pay" onclick="submitPayment()">Record Payment</button>
   </div>
 </div>
@@ -228,7 +225,7 @@
 <input type="file" id="hidden-photo-input" accept="image/*" class="hidden" onchange="handleLatePhotoUpload()">
 <script>
   const OWNER_PIN="1234",SCRIPT_URL=atob("aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6aDJDRFlnV0Q3R3NfRTdTSGRFYnVncHpwclpyS3I4WE9NNW1qakJ2NG9ZZEhjQTFmS3ItU3dWTG5WRmNvMkd4VVkvZXhlYw=="),IMGBB_URL=atob("aHR0cHM6Ly9hcGkuaW1nYmIuY29tLzEvdXBsb2FkP2tleT0zNDllMDdiOWZhOTM1ZGJjZjNhZTg5ZjVjMWYyOGQwYQ=="),WA_BASE=atob("aHR0cHM6Ly93YS5tZS85MQ==");
-  let allMembers=[],curPeriod="today",curFilter="all",photoTargetRow=null;
+  let allMembers=[],allPayments=[],curPeriod="today",curFilter="all",photoTargetRow=null;
 
   function unlock(){
     if(document.getElementById('pin-input').value===OWNER_PIN){
@@ -239,10 +236,11 @@
   }
 
   function switchNav(tab){
-    ['dashboard','members','pending'].forEach(t=>{
+    ['dashboard','members','pending','history'].forEach(t=>{
       document.getElementById('view-'+t).classList.toggle('hidden',t!==tab);
       document.getElementById('nav-'+t).classList.toggle('active',t===tab);
     });
+    if(tab==='history')renderHistory();
   }
 
   function closeModal(id){document.getElementById(id).classList.add('hidden')}
@@ -250,7 +248,8 @@
 
   function parseDateObj(str){
     if(!str)return null;
-    const d=new Date(str);
+    const clean=String(str).split(',')[0].trim();
+    const d=new Date(clean);
     return isNaN(d.getTime())?null:d;
   }
 
@@ -267,8 +266,10 @@
     document.getElementById('col-title').innerText="₹ Collection · "+labels[curPeriod];
 
     let total=0,upi=0,cash=0,payCnt=0,adm=0,ren=0,duePaid=0;
-    allMembers.filter(m=>m.status==="Approved"&&m.amountPaid>0).forEach(m=>{
-      const d=parseDateObj(m.lastPayDate||m.startDate)||todayStart;
+    const sourceList=allPayments.length>0?allPayments:allMembers.filter(m=>m.status==="Approved"&&m.amountPaid>0).map(m=>({date:m.lastPayDate||m.startDate,amount:m.amountPaid,mode:m.paymentMode,type:m.txType}));
+
+    sourceList.forEach(p=>{
+      const d=parseDateObj(p.date)||todayStart;
       const diffDays=Math.floor((todayStart-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/86400000);
       let inRange=false;
       if(curPeriod==="today")inRange=(diffDays===0);
@@ -279,10 +280,10 @@
         inRange=(d.getMonth()===lm.getMonth()&&d.getFullYear()===lm.getFullYear());
       }
       if(inRange){
-        const amt=Number(m.amountPaid||0);
+        const amt=Number(p.amount||0);
         total+=amt;payCnt++;
-        if((m.paymentMode||"").toLowerCase()==="cash")cash+=amt;else upi+=amt;
-        if(m.txType==="Renewal")ren++;else if(m.txType==="Due Paid")duePaid++;else adm++;
+        if((p.mode||"").toLowerCase()==="cash")cash+=amt;else upi+=amt;
+        if(p.type==="Renewal")ren++;else if(p.type==="Due Paid")duePaid++;else adm++;
       }
     });
 
@@ -296,6 +297,19 @@
     document.getElementById('cnt-adm').innerText=adm;
     document.getElementById('cnt-ren').innerText=ren;
     document.getElementById('cnt-due').innerText=duePaid;
+  }
+
+  function renderHistory(){
+    const q=(document.getElementById('hist-search').value||"").toLowerCase();
+    const box=document.getElementById('history-list');
+    box.innerHTML="";
+    const filtered=allPayments.filter(p=>p.name.toLowerCase().includes(q)||p.mode.toLowerCase().includes(q)||p.type.toLowerCase().includes(q));
+    if(!filtered.length){box.innerHTML='<p style="text-align:center;color:#6b7280;padding:20px">No payment records found yet.</p>';return}
+    filtered.forEach(p=>{
+      const isCash=p.mode.toLowerCase()==="cash";
+      const badgeStyle=isCash?"background:#dcfce7;color:#15803d":"background:#dbeafe;color:#1d4ed8";
+      box.innerHTML+='<div class="m-row"><div class="m-head"><div><div style="font-weight:bold;font-size:15px">'+p.name+' <span style="font-size:11px;color:#6b7280;font-weight:normal">· '+p.type+'</span></div><div style="font-size:12px;color:#6b7280">'+p.pack+' · '+p.date+'</div><div style="font-size:11px;color:#9ca3af">Ref: '+p.ref+'</div></div><div style="text-align:right"><div style="font-weight:bold;font-size:16px;color:#111">₹'+Number(p.amount).toLocaleString('en-IN')+'</div><span class="status-tag" style="'+badgeStyle+'">'+p.mode+'</span></div></div></div>';
+    });
   }
 
   function setFilter(f){
@@ -359,11 +373,10 @@
   }
 
   async function approveOrDelete(action,row,name){
-    if(!confirm((action==="approve"?"Approve ":"Remove ")+name+"?"))return;
+    if(!confirm((action==="approve"?"Approve ":"Move to Removed sheet: ")+name+"?"))return;
     await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:action,row:row})});
     setTimeout(loadMembers,1200);
   }
-
   function openPayModal(rowNum){
     const approved=allMembers.filter(m=>m.status==="Approved");
     if(!approved.length){alert("No approved members yet!");return}
@@ -424,6 +437,7 @@
     calcAddEnd();
     document.getElementById('modal-add').classList.remove('hidden');
   }
+
   function calcAddEnd(){
     const s=document.getElementById('add-start').value;if(!s)return;
     const p=document.getElementById('add-pack'),opt=p.options[p.selectedIndex];
@@ -483,11 +497,12 @@
   async function loadMembers(){
     try{
       const res=await fetch(SCRIPT_URL);
-      allMembers=(await res.json()).reverse();
-      updateDashboard();renderMembers();renderPending();
+      const data=await res.json();
+      if(Array.isArray(data)){allMembers=data.reverse();allPayments=[];}
+      else{allMembers=(data.members||[]).reverse();allPayments=(data.payments||[]).reverse();}
+      updateDashboard();renderMembers();renderPending();renderHistory();
     }catch(e){alert("Sync error: check Apps Script deployment.")}
   }
 </script>
 </body>
-</html> 
-
+</html>

@@ -1,9 +1,14 @@
-<!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Renew Membership - Demo Fitness Club</title>
+  <meta property="og:title" content="Demo Fitness Club - Renew Membership">
+  <meta property="og:description" content="Scan the UPI QR code & submit your payment receipt to extend your gym membership instantly.">
+  <meta property="og:image" content="https://github.io">
+  <meta property="og:url" content="https://github.io">
+  <meta property="og:type" content="website">
   <style>
     *{box-sizing:border-box}
     body{font-family:Arial,sans-serif;background:#f4f5f7;color:#111827;margin:0;padding:16px}
@@ -15,6 +20,7 @@
     .qr-box{background:#f9fafb;border:1px solid #e5e7eb;border-radius:14px;padding:14px;text-align:center;margin-top:14px}
     .upi-row{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px dashed #9ca3af;padding:8px 12px;border-radius:8px;margin-top:10px;font-size:13px;font-weight:bold}
     .copy-btn{background:#111827;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-size:11px;cursor:pointer}
+    .upi-app-btn{display:inline-block;width:100%;margin-top:10px;padding:10px;background:#111827;color:#fff;text-decoration:none;border-radius:8px;font-size:13px;font-weight:bold}
     .btn{width:100%;padding:14px;background:#16a34a;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:bold;margin-top:16px;cursor:pointer}
     .hidden{display:none}
   </style>
@@ -37,7 +43,6 @@
     <option value="6-Monthly - ₹2,500" data-amt="2500">6-Monthly - ₹2,500 (6 Months)</option>
     <option value="Yearly - ₹4,500" data-amt="4500">Yearly - ₹4,500 (12 Months)</option>
   </select>
-
   <div class="qr-box">
     <div style="font-size:13px;font-weight:bold;margin-bottom:8px">Pay <span id="pay-amt" style="color:#16a34a">₹500</span> via UPI QR</div>
     <img src="WhatsApp Image 2026-12-22 at 7.15.29 PM.jpeg" style="width:190px;border-radius:10px;border:1px solid #e5e7eb">
@@ -45,6 +50,7 @@
       <span id="upi-id">anujmahato2007@okhdfcbank</span>
       <button type="button" class="copy-btn" onclick="copyUpi()">Copy</button>
     </div>
+    <a id="upi-app-link" class="upi-app-btn" href="upi://pay?pa=anujmahato2007@okhdfcbank&pn=Demo%20Fitness%20Club&am=500&cu=INR">Tap to Pay via UPI App →</a>
   </div>
 
   <label>12-Digit UPI Reference / UTR Number</label>
@@ -67,7 +73,9 @@
 
   function updateAmt(){
     const s=document.getElementById('r-pack');
-    document.getElementById('pay-amt').innerText="₹"+s.options[s.selectedIndex].getAttribute('data-amt');
+    const amt=s.options[s.selectedIndex].getAttribute('data-amt');
+    document.getElementById('pay-amt').innerText="₹"+amt;
+    document.getElementById('upi-app-link').href="upi://pay?pa=anujmahato2007@okhdfcbank&pn=Demo%20Fitness%20Club&am="+amt+"&cu=INR";
   }
 
   function copyUpi(){
@@ -110,3 +118,4 @@
 </script>
 </body>
 </html>
+

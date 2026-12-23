@@ -48,7 +48,7 @@
     .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
     .modal-box{background:#fff;width:100%;max-width:420px;border-radius:20px;padding:20px;max-height:90vh;overflow-y:auto}
     .modal-box label{display:block;font-size:12px;font-weight:bold;color:#374151;margin:10px 0 4px}
-    .modal-box input,.modal-box select{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:10px;font-size:14px}
+    .modal-box input,.modal-box select,.modal-box textarea{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:10px;font-size:14px;font-family:Arial,sans-serif}
     .primary-btn{width:100%;padding:13px;background:#18181b;color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:bold;margin-top:14px;cursor:pointer}
     #pin-screen{max-width:340px;margin:80px auto;background:#fff;padding:25px;border-radius:20px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,0.08)}
     #pin-input{width:100%;padding:12px;font-size:20px;text-align:center;letter-spacing:6px;border-radius:10px;border:1px solid #d1d5db;margin:15px 0}
@@ -74,7 +74,6 @@
     </div>
     <button class="icon-btn" onclick="loadMembers()">↻ Sync</button>
   </div>
-
   <div id="view-dashboard">
     <div class="period-tabs">
       <button class="period-btn active" onclick="setPeriod('today',this)">Today</button>
@@ -110,6 +109,8 @@
     </div>
 
     <div class="grid3">
+      <div class="quick-card" onclick="switchNav('enquiry')" style="border-color:#bfdbfe;background:#eff6ff"><div class="quick-icon" style="background:#dbeafe">🔎</div>Enquiry</div>
+      <div class="quick-card" onclick="switchNav('discontinued')" style="border-color:#fde68a;background:#fffbeb"><div class="quick-icon" style="background:#fef3c7">⏸️</div>Left >15d (<span id="dash-disc-cnt">0</span>)</div>
       <div class="quick-card" onclick="switchNav('rejected')" style="border-color:#fecaca;background:#fef2f2"><div class="quick-icon" style="background:#fee2e2">🚫</div>Rejected (<span id="dash-rem-cnt">0</span>)</div>
     </div>
   </div>
@@ -138,6 +139,25 @@
     <h2 style="margin:0 0 12px;font-size:20px">💳 Payment History</h2>
     <input type="text" class="search-box" id="hist-search" placeholder="🔍 Search payment by name or mode..." oninput="renderHistory()">
     <div id="history-list"></div>
+  </div>
+
+  <div id="view-enquiry" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h2 style="margin:0;font-size:20px;color:#1d4ed8">🔎 Member Enquiry</h2>
+      <button class="icon-btn" onclick="switchNav('dashboard')">← Back</button>
+    </div>
+    <input type="text" class="search-box" id="enq-search" placeholder="🔍 Filter member by name or phone..." oninput="filterEnquirySelect()">
+    <select id="enq-select" class="search-box" onchange="renderEnquiryProfile()"></select>
+    <div id="enq-profile-box"></div>
+  </div>
+
+  <div id="view-discontinued" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h2 style="margin:0;font-size:20px;color:#b45309">⏸️ Discontinued (>15d Expired)</h2>
+      <button class="icon-btn" onclick="switchNav('dashboard')">← Back</button>
+    </div>
+    <p style="font-size:12px;color:#6b7280;margin-top:0">Members who have not paid fees more than 15 days after subscription expiry.</p>
+    <div id="discontinued-list"></div>
   </div>
 
   <div id="view-rejected" class="hidden">
@@ -201,6 +221,8 @@
     </div>
     <label>Experience</label>
     <select id="add-exp"><option value="New to Gym">New to Gym</option><option value="Experienced">Experienced</option></select>
+    <label>Address</label>
+    <textarea id="add-address" rows="2" placeholder="Enter full residential address..."></textarea>
     <label>Membership Pack</label>
     <select id="add-pack" onchange="calcAddEnd()">
       <option value="Monthly - ₹500" data-months="1" data-price="500">Monthly - ₹500</option>
@@ -248,12 +270,14 @@
   }
 
   function switchNav(tab){
-    ['dashboard','members','pending','history','rejected'].forEach(t=>{
+    ['dashboard','members','pending','history','enquiry','discontinued','rejected'].forEach(t=>{
       document.getElementById('view-'+t).classList.toggle('hidden',t!==tab);
       const navEl=document.getElementById('nav-'+t);
       if(navEl)navEl.classList.toggle('active',t===tab);
     });
     if(tab==='history')renderHistory();
+    if(tab==='enquiry')filterEnquirySelect();
+    if(tab==='discontinued')renderDiscontinued();
     if(tab==='rejected')renderRejected();
   }
 
@@ -292,12 +316,15 @@
     return WA_BASE+cleanMob+"?text="+encodeURIComponent(msg);
   }
 
+  const REAL_RENEW_LINK="https://github.io";
+
   function setPeriod(p,el){
     curPeriod=p;
     document.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('active'));
     el.classList.add('active');
     updateDashboard();
   }
+
   function updateDashboard(){
     const now=new Date(),todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());
     const labels={today:"Today",week:"This week",month:"This month",last:"Last month"};
@@ -336,8 +363,150 @@
     document.getElementById('cnt-ren').innerText=ren;
     document.getElementById('cnt-due').innerText=duePaid;
     document.getElementById('dash-rem-cnt').innerText=allRemoved.length;
+    const discCount=allMembers.filter(m=>m.status==="Approved"&&getDaysLeft(m.endDate)<-15).length;
+    document.getElementById('dash-disc-cnt').innerText=discCount;
   }
 
+  function getPackMonthsLabel(pk){
+    if(!pk)return "1 Month";
+    if(pk.includes("6-Monthly"))return "6 Months";
+    if(pk.includes("Quarterly"))return "3 Months";
+    if(pk.includes("Yearly"))return "12 Months";
+    return "1 Month";
+  }
+
+  function filterEnquirySelect(){
+    const q=(document.getElementById('enq-search').value||"").toLowerCase();
+    const sel=document.getElementById('enq-select');
+    const prev=sel.value;
+    sel.innerHTML="";
+    const matches=allMembers.filter(m=>m.name.toLowerCase().includes(q)||m.mobile.includes(q));
+    if(!matches.length){
+      sel.innerHTML='<option value="">No member found</option>';
+      document.getElementById('enq-profile-box').innerHTML="";
+      return;
+    }
+    matches.forEach(m=>{
+      const dLeft=getDaysLeft(m.endDate);
+      const st=m.status!=="Approved"?m.status:(dLeft<0?"Expired":"Active");
+      sel.innerHTML+='<option value="'+m.row+'">'+m.name+' ('+m.mobile+') · '+st+'</option>';
+    });
+    if(prev&&matches.some(m=>String(m.row)===prev))sel.value=prev;
+    renderEnquiryProfile();
+  }
+  function renderEnquiryProfile(){
+    const row=Number(document.getElementById('enq-select').value);
+    const box=document.getElementById('enq-profile-box');
+    const m=allMembers.find(x=>x.row===row);
+    if(!m){box.innerHTML="";return;}
+
+    const dLeft=getDaysLeft(m.endDate);
+    const statusBadge=m.status!=="Approved"?'<span class="status-tag tag-soon">'+m.status+'</span>':(dLeft<0?'<span class="status-tag tag-due">Expired ('+Math.abs(dLeft)+'d ago)</span>':'<span class="status-tag tag-active">Active ('+dLeft+'d left)</span>');
+    const avatarHtml=m.photo?'<img src="'+m.photo+'">':'';
+    const cleanMob=String(m.mobile||"").replace(/\D/g,'').slice(-10);
+
+    const memberPays=allPayments.filter(p=>String(p.mobile||"").replace(/\D/g,'').slice(-10)===cleanMob||p.name.toLowerCase()===m.name.toLowerCase());
+
+    let paysHtml="";
+    if(!memberPays.length){
+      paysHtml='<p style="font-size:13px;color:#6b7280;text-align:center;padding:12px">No payment history recorded in Payments sheet yet.</p>';
+    }else{
+      memberPays.forEach(p=>{
+        const isCash=(p.mode||"").toLowerCase()==="cash";
+        const modeStyle=isCash?"background:#dcfce7;color:#15803d":"background:#dbeafe;color:#1d4ed8";
+        const recUrl=p.receipt&&(p.receipt.startsWith("http"))?p.receipt:((!isCash&&m.screenshot&&m.screenshot.startsWith("http")&&memberPays.length===1)?m.screenshot:"");
+        paysHtml+='<div style="border-top:1px solid #f3f4f6;padding:10px 0;display:flex;justify-content:space-between;align-items:center;gap:8px">'
+          +'<div>'
+            +'<div style="font-weight:bold;font-size:14px">'+p.pack+' <span style="font-size:11px;color:#6b7280;font-weight:normal">('+getPackMonthsLabel(p.pack)+')</span></div>'
+            +'<div style="font-size:12px;color:#6b7280">📅 '+p.date+' · '+p.type+'</div>'
+            +(p.ref&&p.ref!=="-"?'<div style="font-size:11px;color:#9ca3af">Ref/UTR: '+p.ref+'</div>':'')
+            +(recUrl?'<a class="sm-btn" style="background:#dbeafe;color:#1d4ed8;margin-top:6px" href="'+recUrl+'" target="_blank">🧾 View UPI Receipt</a>':'')
+          +'</div>'
+          +'<div style="text-align:right">'
+            +'<div style="font-weight:bold;font-size:15px">₹'+Number(p.amount).toLocaleString('en-IN')+'</div>'
+            +'<span class="status-tag" style="'+modeStyle+'">'+p.mode+'</span>'
+          +'</div>'
+        +'</div>';
+      });
+    }
+
+    box.innerHTML='<div class="m-row">'
+      +'<div class="m-head">'
+        +'<div style="display:flex;align-items:center;gap:10px">'
+          +'<div class="avatar">'+avatarHtml+'</div>'
+          +'<div>'
+            +'<div style="font-weight:bold;font-size:16px">'+m.name+'</div>'
+            +'<div style="font-size:12px;color:#6b7280">'+m.gender+', '+m.age+'y · '+m.experience+'</div>'
+            +'<div style="font-size:12px;color:#374151">📞 '+m.mobile+'</div>'
+          +'</div>'
+        +'</div>'
+        +statusBadge
+      +'</div>'
+      +'<div style="background:#f9fafb;padding:10px;border-radius:10px;margin-top:12px;font-size:12px;color:#374151">'
+        +'<div><b>Current Plan:</b> '+m.pack+' ('+getPackMonthsLabel(m.pack)+')</div>'
+        +'<div><b>Validity:</b> '+m.startDate+' → '+m.endDate+'</div>'
+        +'<div><b>Total Paid:</b> ₹'+m.amountPaid+' · <b>Due:</b> ₹'+m.dueAmount+'</div>'
+      +'</div>'
+      +'<div style="margin-top:12px;padding-top:10px;border-top:1px solid #f3f4f6">'
+        +'<div style="display:flex;justify-content:space-between;align-items:center">'
+          +'<span style="font-size:12px;font-weight:bold;color:#374151">📍 Address</span>'
+          +'<button class="sm-btn" style="background:#f3f4f6;color:#111" onclick="toggleEditAddr()">✏️ Edit Address</button>'
+        +'</div>'
+        +'<div id="enq-addr-text" style="font-size:13px;color:#4b5563;margin-top:4px;white-space:pre-line">'+(m.address||"No address added yet.")+'</div>'
+        +'<div id="enq-addr-edit" class="hidden" style="margin-top:8px">'
+          +'<textarea id="enq-addr-input" rows="2" style="width:100%;padding:9px;border:1px solid #d1d5db;border-radius:8px;font-size:13px">'+(m.address||"")+'</textarea>'
+          +'<button class="sm-btn" id="btn-save-addr" style="background:#16a34a;color:#fff;margin-top:6px" onclick="saveEnquiryAddress('+m.row+')">💾 Save Address</button>'
+        +'</div>'
+      +'</div>'
+    +'</div>'
+    +'<div class="m-row">'
+      +'<div style="font-weight:bold;font-size:15px;margin-bottom:6px">📋 All Plans & Payment History ('+memberPays.length+')</div>'
+      +paysHtml
+    +'</div>';
+  }
+
+  function toggleEditAddr(){
+    document.getElementById('enq-addr-edit').classList.toggle('hidden');
+  }
+
+  async function saveEnquiryAddress(rowNum){
+    const newAddr=document.getElementById('enq-addr-input').value.trim();
+    const btn=document.getElementById('btn-save-addr');
+    btn.disabled=true;btn.innerText="Saving...";
+    await fetch(SCRIPT_URL,{
+      method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},
+      body:JSON.stringify({action:"update_address",row:rowNum,address:newAddr})
+    });
+    const m=allMembers.find(x=>x.row===rowNum);
+    if(m)m.address=newAddr;
+    btn.disabled=false;btn.innerText="💾 Save Address";
+    renderEnquiryProfile();
+  }
+
+  function renderDiscontinued(){
+    const box=document.getElementById('discontinued-list');
+    box.innerHTML="";
+    const list=allMembers.filter(m=>m.status==="Approved"&&getDaysLeft(m.endDate)<-15);
+    if(!list.length){box.innerHTML='<p style="text-align:center;color:#6b7280;padding:20px">No members expired for more than 15 days.</p>';return;}
+    list.forEach(m=>{
+      const daysOverdue=Math.abs(getDaysLeft(m.endDate));
+      const remindUrl=buildRemindLink(m,getDaysLeft(m.endDate));
+      box.innerHTML+='<div class="m-row" style="border-left:4px solid #f59e0b">'
+        +'<div class="m-head">'
+          +'<div>'
+            +'<div style="font-weight:bold;font-size:15px">'+m.name+' <span style="font-size:11px;color:#6b7280;font-weight:normal">('+m.gender+', '+m.age+'y)</span></div>'
+            +'<div style="font-size:12px;color:#6b7280">Last Plan: '+m.pack+' · Expired: '+m.endDate+'</div>'
+            +'<div style="font-size:11px;color:#9ca3af">📞 '+m.mobile+(m.address?' · 📍 '+m.address:'')+'</div>'
+          +'</div>'
+          +'<span class="status-tag tag-due">'+daysOverdue+'d overdue</span>'
+        +'</div>'
+        +'<div class="m-btns">'
+          +'<a class="sm-btn" style="background:#fef3c7;color:#b45309" href="'+remindUrl+'" target="_blank">📲 Send Comeback Reminder</a>'
+          +'<button class="sm-btn" style="background:#111827;color:#fff" onclick="openPayModal('+m.row+')">🔄 Re-join / Renew</button>'
+        +'</div>'
+      +'</div>';
+    });
+  }
   function renderHistory(){
     const q=(document.getElementById('hist-search').value||"").toLowerCase();
     const box=document.getElementById('history-list');
@@ -372,6 +541,7 @@
     const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
     return Math.ceil((e-today)/86400000);
   }
+
   function renderMembers(){
     const q=document.getElementById('search-box').value.toLowerCase();
     const approved=allMembers.filter(m=>m.status==="Approved");
@@ -401,11 +571,10 @@
       const tagText=hasDue?("Due ₹"+m.dueAmount):(dLeft<0?"Expired":(dLeft<=7?dLeft+"d left":"Active"));
       const avatarHtml=m.photo?'<img src="'+m.photo+'">':'';
       const remindUrl=buildRemindLink(m,dLeft);
-      const welcomeUrl=buildWelcomeLink(m.mobile,m.name,m.pack,m.startDate,m.endDate,m.amountPaid,m.paymentMode,false);
       const remBtnStyle=dLeft<0?"background:#fee2e2;color:#b91c1c":(dLeft<=7?"background:#fef3c7;color:#b45309":"background:#dcfce7;color:#15803d");
       const remBtnText=dLeft<0?"🚨 Expired Remind":(dLeft<=7?"⏰ Remind ("+dLeft+"d)":"⏰ Remind");
 
-      box.innerHTML+='<div class="m-row"><div class="m-head"><div style="display:flex;align-items:center;gap:10px"><div class="avatar" onclick="triggerLatePhoto('+m.row+')">'+avatarHtml+'</div><div><div style="font-weight:bold;font-size:15px">'+m.name+' <span style="font-size:11px;color:#6b7280;font-weight:normal">('+m.gender+', '+m.age+'y)</span></div><div style="font-size:12px;color:#6b7280">'+m.pack.split('-')[0].trim()+' · till '+m.endDate+'</div></div></div><span class="status-tag '+tagClass+'">'+tagText+'</span></div><div class="m-btns"><button class="sm-btn" style="background:#111827;color:#fff" onclick="openPayModal('+m.row+')">🔄 Renew / Pay</button><a class="sm-btn" style="'+remBtnStyle+'" href="'+remindUrl+'" target="_blank">'+remBtnText+'</a><a class="sm-btn" style="background:#e0e7ff;color:#3730a3" href="'+welcomeUrl+'" target="_blank">🎉 Welcome</a><button class="sm-btn" style="background:#f3f4f6;color:#374151" onclick="triggerLatePhoto('+m.row+')">📷 '+(m.photo?'Photo':'Add Photo')+'</button>'+(m.screenshot&&m.screenshot.startsWith("http")?'<a class="sm-btn" style="background:#dbeafe;color:#1d4ed8" href="'+m.screenshot+'" target="_blank">🧾 Receipt</a>':'')+'</div></div>';
+      box.innerHTML+='<div class="m-row"><div class="m-head"><div style="display:flex;align-items:center;gap:10px"><div class="avatar" onclick="triggerLatePhoto('+m.row+')">'+avatarHtml+'</div><div><div style="font-weight:bold;font-size:15px">'+m.name+' <span style="font-size:11px;color:#6b7280;font-weight:normal">('+m.gender+', '+m.age+'y)</span></div><div style="font-size:12px;color:#6b7280">'+m.pack.split('-')[0].trim()+' · till '+m.endDate+'</div></div></div><span class="status-tag '+tagClass+'">'+tagText+'</span></div><div class="m-btns"><button class="sm-btn" style="background:#111827;color:#fff" onclick="openPayModal('+m.row+')">🔄 Renew / Pay</button><a class="sm-btn" style="'+remBtnStyle+'" href="'+remindUrl+'" target="_blank">'+remBtnText+'</a><button class="sm-btn" style="background:#f3f4f6;color:#374151" onclick="triggerLatePhoto('+m.row+')">📷 '+(m.photo?'Photo':'Add Photo')+'</button></div></div>';
     });
   }
 
@@ -426,12 +595,11 @@
   async function approveOrDelete(action,row,name){
     if(!confirm((action==="approve"?"Approve & send WhatsApp to ":"Move to Rejected log: ")+name+"?"))return;
     const m=allMembers.find(x=>x.row===row);
-    let waWin=null;
     if(action==="approve"&&m){
       const isRen=(m.status==="Pending Renewal");
       const cleanPk=isRen?(m.pack.split(" -> ")[1]||m.pack):m.pack;
       const url=buildWelcomeLink(m.mobile,m.name,cleanPk,m.startDate,m.endDate,0,"UPI",isRen);
-      waWin=window.open(url,"_blank");
+      window.open(url,"_blank");
     }
     await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:action,row:row})});
     setTimeout(loadMembers,1200);
@@ -525,11 +693,12 @@
       action:"manual_add",name:name,mobile:mobile,age:age,
       gender:document.getElementById('add-gender').value,
       experience:document.getElementById('add-exp').value,
+      address:document.getElementById('add-address').value.trim(),
       pack:pk,customStart:st,customEnd:en,paymentMode:md,amountPaid:pd,photoUrl:photoUrl
     };
     window.open(waUrl,"_blank");
     await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)});
-    ['add-name','add-mobile','add-age','add-photo'].forEach(id=>document.getElementById(id).value="");
+    ['add-name','add-mobile','add-age','add-address','add-photo'].forEach(id=>document.getElementById(id).value="");
     btn.disabled=false;btn.innerText="Save & Approve Member";
     closeModal('modal-add');
     setTimeout(loadMembers,1200);
@@ -561,7 +730,7 @@
         allPayments=(data.payments||[]).reverse();
         allRemoved=(data.removed||[]).reverse();
       }
-      updateDashboard();renderMembers();renderPending();renderHistory();renderRejected();
+      updateDashboard();renderMembers();renderPending();renderHistory();renderDiscontinued();renderRejected();
     }catch(e){alert("Sync error: check Apps Script deployment.")}
   }
 </script>

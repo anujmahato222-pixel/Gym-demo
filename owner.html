@@ -104,7 +104,7 @@
 
     <div class="grid3" style="margin-top:16px">
       <div class="quick-card" onclick="openAddModal()"><div class="quick-icon">➕</div>Add member</div>
-      <div class="quick-card" onclick="openPayModal(null)"><div class="quick-icon">₹</div>Record payment</div>
+      <div class="quick-card" onclick="openPayModal(null,'renewal')"><div class="quick-icon">₹</div>Record payment</div>
       <div class="quick-card" onclick="openQrModal()"><div class="quick-icon">📱</div>Show QR</div>
     </div>
 
@@ -153,10 +153,10 @@
 
   <div id="view-discontinued" class="hidden">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <h2 style="margin:0;font-size:20px;color:#b45309">⏸️ Discontinued (>15d Expired)</h2>
+      <h2 style="margin:0;font-size:19px;color:#b45309">⏸️ Discontinued (>15d Expired)</h2>
       <button class="icon-btn" onclick="switchNav('dashboard')">← Back</button>
     </div>
-    <p style="font-size:12px;color:#6b7280;margin-top:0">Members who have not paid fees more than 15 days after subscription expiry.</p>
+    <p style="font-size:12px;color:#6b7280;margin-top:0">Choose <b>Re-Admission</b> (new start date from today) or <b>Renewal</b> (keeps original admission start date).</p>
     <div id="discontinued-list"></div>
   </div>
 
@@ -178,18 +178,20 @@
 <div id="modal-pay" class="modal-bg hidden">
   <div class="modal-box">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <h3 style="margin:0">Record Payment / Renew</h3>
+      <h3 style="margin:0" id="pay-modal-title">Record Payment / Renew</h3>
       <button class="icon-btn" onclick="closeModal('modal-pay')">✕</button>
     </div>
     <label>Select Member</label>
     <select id="pay-member-select" onchange="onPayMemberChange()"></select>
     <div id="pay-summary" style="background:#f3f4f6;padding:10px;border-radius:10px;font-size:12px;margin-top:8px;color:#374151"></div>
-    <div style="margin-top:10px;display:flex;align-items:center;gap:8px;background:#fefce8;padding:10px;border-radius:10px;border:1px solid #fef08a">
-      <input type="checkbox" id="pay-is-renewal" style="width:auto;margin:0" checked onchange="toggleRenewPack()">
-      <label for="pay-is-renewal" style="margin:0;font-size:12px;color:#854d0e">This is a renewal — also extend the plan</label>
-    </div>
+    <label>Action Type</label>
+    <select id="pay-action-type" onchange="toggleRenewPack()">
+      <option value="renewal">🔄 Plan Renewal (Keep Original Start Date)</option>
+      <option value="re_admission">🆕 Re-Admission (New Start Date from Today)</option>
+      <option value="due_only">💰 Pay Due Balance Only (No Date Change)</option>
+    </select>
     <div id="renew-pack-box">
-      <label>Select Renewal Plan</label>
+      <label>Select Plan</label>
       <select id="pay-pack" onchange="onRenewPackChange()">
         <option value="Monthly - ₹500" data-months="1" data-price="500">Monthly - ₹500 (1 month)</option>
         <option value="Quarterly - ₹1,400" data-months="3" data-price="1400">Quarterly - ₹1,400 (3 months)</option>
@@ -203,7 +205,7 @@
     <select id="pay-method"><option value="Cash">Cash</option><option value="UPI">UPI</option></select>
     <label>Reference (Optional)</label>
     <input type="text" id="pay-ref" placeholder="UPI ref, receipt no.">
-    <button class="primary-btn" id="btn-submit-pay" onclick="submitPayment()">Record Payment</button>
+    <button class="primary-btn" id="btn-submit-pay" onclick="submitPayment()">Save & Open Receipt</button>
   </div>
 </div>
 
@@ -240,7 +242,19 @@
     </div>
     <label>Member Photo (Optional)</label>
     <input type="file" id="add-photo" accept="image/*">
-    <button class="primary-btn" id="btn-submit-add" onclick="submitNewMember()">Save & Approve Member</button>
+    <button class="primary-btn" id="btn-submit-add" onclick="submitNewMember()">Save & Open Receipt</button>
+  </div>
+</div>
+
+<div id="modal-receipt" class="modal-bg hidden">
+  <div class="modal-box" style="text-align:center">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0">🧾 Official Receipt Ready</h3>
+      <button class="icon-btn" onclick="closeModal('modal-receipt')">✕</button>
+    </div>
+    <div id="rec-preview-box" style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin:12px 0;text-align:left;font-size:13px;line-height:1.5"></div>
+    <a id="rec-wa-btn" class="primary-btn" style="display:block;background:#16a34a;text-decoration:none;text-align:center" href="#" target="_blank">📲 Send Receipt on WhatsApp</a>
+    <a id="rec-open-btn" class="primary-btn" style="display:block;background:#111827;text-decoration:none;text-align:center;margin-top:8px" href="#" target="_blank">📥 Open / Download PNG Receipt</a>
   </div>
 </div>
 
@@ -258,7 +272,9 @@
 <input type="file" id="hidden-photo-input" accept="image/*" class="hidden" onchange="handleLatePhotoUpload()">
 <script>
   const OWNER_PIN="1234",SCRIPT_URL=atob("aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6aDJDRFlnV0Q3R3NfRTdTSGRFYnVncHpwclpyS3I4WE9NNW1qakJ2NG9ZZEhjQTFmS3ItU3dWTG5WRmNvMkd4VVkvZXhlYw=="),IMGBB_URL=atob("aHR0cHM6Ly9hcGkuaW1nYmIuY29tLzEvdXBsb2FkP2tleT0zNDllMDdiOWZhOTM1ZGJjZjNhZTg5ZjVjMWYyOGQwYQ=="),WA_BASE=atob("aHR0cHM6Ly93YS5tZS85MQ==");
-  const RENEW_LINK="https://github.io",UPI_ID="anujmahato2007@okhdfcbank";
+  const BASE_SITE="https://github.io";
+  const RENEW_LINK=BASE_SITE+"/renew.html",RECEIPT_BASE=BASE_SITE+"/receipt.html",UPI_ID="anujmahato2007@okhdfcbank";
+  const GYM_ADDRESS="Barwa Rajapakar, Pin: 274407, Uttar Pradesh, India";
   let allMembers=[],allPayments=[],allRemoved=[],curPeriod="today",curFilter="all",photoTargetRow=null;
 
   function unlock(){
@@ -302,11 +318,34 @@
     return y+"-"+m+"-"+day;
   }
 
-  function buildWelcomeLink(mob,name,pack,startD,endD,paid,mode,isRen){
-    const cleanMob=String(mob||"").replace(/\D/g,'').slice(-10);
-    const title=isRen?"✅ *Membership Renewed - Demo Fitness Club!*":"💪 *Welcome to Demo Fitness Club, "+name+"!*";
-    const msg=title+"\n\nHi *"+name+"*, your membership is now *ACTIVE*!\n📋 *Plan:* "+pack+"\n📅 *Start Date:* "+startD+"\n⏳ *Valid Till:* "+endD+(paid>0?"\n💰 *Paid:* ₹"+paid+" ("+mode+")":"")+"\n\nLet's crush your fitness goals! 🔥";
-    return WA_BASE+cleanMob+"?text="+encodeURIComponent(msg);
+  function openOfficialReceipt(data){
+    const q=new URLSearchParams({
+      name:data.name||"Member",
+      mobile:data.mobile||"-",
+      address:data.address||"Not provided",
+      photo:data.photo||"",
+      pack:data.pack||"-",
+      start:data.start||"-",
+      end:data.end||"-",
+      amount:String(data.amount||0),
+      mode:data.mode||"UPI",
+      type:data.type||"MEMBERSHIP RECEIPT",
+      date:new Date().toLocaleDateString('en-IN')
+    });
+    const recUrl=RECEIPT_BASE+"?"+q.toString();
+    const cleanMob=String(data.mobile||"").replace(/\D/g,'').slice(-10);
+    const waMsg="🧾 *Official Membership Receipt - Demo Fitness Club*\n📍 "+GYM_ADDRESS+"\n\nHi *"+data.name+"*, here is your *"+data.type+"* receipt:\n📋 *Plan:* "+data.pack+"\n📅 *Start Date:* "+data.start+"\n⏳ *Valid Till:* "+data.end+"\n💰 *Paid:* ₹"+data.amount+" ("+data.mode+")\n\n🔗 *View & Download Receipt:*\n"+recUrl;
+    document.getElementById('rec-preview-box').innerHTML=
+      '<div><b>🏋️ Demo Fitness Club</b></div>'
+      +'<div style="font-size:11px;color:#6b7280;margin-bottom:8px">📍 '+GYM_ADDRESS+'</div>'
+      +'<div><b>Client:</b> '+data.name+' ('+data.mobile+')</div>'
+      +'<div><b>Client Address:</b> '+(data.address||"Not provided")+'</div>'
+      +'<div><b>Type:</b> '+data.type+' · <b>Plan:</b> '+data.pack+'</div>'
+      +'<div><b>Start Date:</b> '+data.start+' → <b>End Date:</b> '+data.end+'</div>'
+      +'<div><b>Paid:</b> ₹'+data.amount+' ('+data.mode+')</div>';
+    document.getElementById('rec-wa-btn').href=WA_BASE+cleanMob+"?text="+encodeURIComponent(waMsg);
+    document.getElementById('rec-open-btn').href=recUrl;
+    document.getElementById('modal-receipt').classList.remove('hidden');
   }
 
   function buildRemindLink(m,dLeft){
@@ -316,7 +355,7 @@
     return WA_BASE+cleanMob+"?text="+encodeURIComponent(msg);
   }
 
-  const REAL_RENEW_LINK="https://github.io";
+  const GYM_URL="https://github.io";
 
   function setPeriod(p,el){
     curPeriod=p;
@@ -394,6 +433,16 @@
     if(prev&&matches.some(m=>String(m.row)===prev))sel.value=prev;
     renderEnquiryProfile();
   }
+  function openMemberOfficialReceipt(rowNum){
+    const m=allMembers.find(x=>x.row===rowNum);
+    if(!m)return;
+    openOfficialReceipt({
+      name:m.name,mobile:m.mobile,address:m.address,photo:m.photo,
+      pack:m.pack,start:m.startDate,end:m.endDate,
+      amount:m.amountPaid,mode:m.paymentMode,type:m.txType||"MEMBERSHIP RECEIPT"
+    });
+  }
+
   function renderEnquiryProfile(){
     const row=Number(document.getElementById('enq-select').value);
     const box=document.getElementById('enq-profile-box');
@@ -420,7 +469,7 @@
             +'<div style="font-weight:bold;font-size:14px">'+p.pack+' <span style="font-size:11px;color:#6b7280;font-weight:normal">('+getPackMonthsLabel(p.pack)+')</span></div>'
             +'<div style="font-size:12px;color:#6b7280">📅 '+p.date+' · '+p.type+'</div>'
             +(p.ref&&p.ref!=="-"?'<div style="font-size:11px;color:#9ca3af">Ref/UTR: '+p.ref+'</div>':'')
-            +(recUrl?'<a class="sm-btn" style="background:#dbeafe;color:#1d4ed8;margin-top:6px" href="'+recUrl+'" target="_blank">🧾 View UPI Receipt</a>':'')
+            +(recUrl?'<a class="sm-btn" style="background:#dbeafe;color:#1d4ed8;margin-top:6px" href="'+recUrl+'" target="_blank">🖼️ View UPI Screenshot</a>':'')
           +'</div>'
           +'<div style="text-align:right">'
             +'<div style="font-weight:bold;font-size:15px">₹'+Number(p.amount).toLocaleString('en-IN')+'</div>'
@@ -444,7 +493,7 @@
       +'</div>'
       +'<div style="background:#f9fafb;padding:10px;border-radius:10px;margin-top:12px;font-size:12px;color:#374151">'
         +'<div><b>Current Plan:</b> '+m.pack+' ('+getPackMonthsLabel(m.pack)+')</div>'
-        +'<div><b>Validity:</b> '+m.startDate+' → '+m.endDate+'</div>'
+        +'<div><b>Start Date:</b> '+m.startDate+' · <b>End Date:</b> '+m.endDate+'</div>'
         +'<div><b>Total Paid:</b> ₹'+m.amountPaid+' · <b>Due:</b> ₹'+m.dueAmount+'</div>'
       +'</div>'
       +'<div style="margin-top:12px;padding-top:10px;border-top:1px solid #f3f4f6">'
@@ -457,6 +506,9 @@
           +'<textarea id="enq-addr-input" rows="2" style="width:100%;padding:9px;border:1px solid #d1d5db;border-radius:8px;font-size:13px">'+(m.address||"")+'</textarea>'
           +'<button class="sm-btn" id="btn-save-addr" style="background:#16a34a;color:#fff;margin-top:6px" onclick="saveEnquiryAddress('+m.row+')">💾 Save Address</button>'
         +'</div>'
+      +'</div>'
+      +'<div class="m-btns">'
+        +'<button class="sm-btn" style="background:#18181b;color:#fff" onclick="openMemberOfficialReceipt('+m.row+')">🧾 Official Receipt</button>'
       +'</div>'
     +'</div>'
     +'<div class="m-row">'
@@ -495,14 +547,15 @@
         +'<div class="m-head">'
           +'<div>'
             +'<div style="font-weight:bold;font-size:15px">'+m.name+' <span style="font-size:11px;color:#6b7280;font-weight:normal">('+m.gender+', '+m.age+'y)</span></div>'
-            +'<div style="font-size:12px;color:#6b7280">Last Plan: '+m.pack+' · Expired: '+m.endDate+'</div>'
+            +'<div style="font-size:12px;color:#6b7280">Start: '+m.startDate+' · Expired: '+m.endDate+'</div>'
             +'<div style="font-size:11px;color:#9ca3af">📞 '+m.mobile+(m.address?' · 📍 '+m.address:'')+'</div>'
           +'</div>'
           +'<span class="status-tag tag-due">'+daysOverdue+'d overdue</span>'
         +'</div>'
         +'<div class="m-btns">'
-          +'<a class="sm-btn" style="background:#fef3c7;color:#b45309" href="'+remindUrl+'" target="_blank">📲 Send Comeback Reminder</a>'
-          +'<button class="sm-btn" style="background:#111827;color:#fff" onclick="openPayModal('+m.row+')">🔄 Re-join / Renew</button>'
+          +'<button class="sm-btn" style="background:#16a34a;color:#fff" onclick="openPayModal('+m.row+',\'re_admission\')">🆕 Re-Admission</button>'
+          +'<button class="sm-btn" style="background:#111827;color:#fff" onclick="openPayModal('+m.row+',\'renewal\')">🔄 Renewal</button>'
+          +'<a class="sm-btn" style="background:#fef3c7;color:#b45309" href="'+remindUrl+'" target="_blank">📲 Remind</a>'
         +'</div>'
       +'</div>';
     });
@@ -574,7 +627,7 @@
       const remBtnStyle=dLeft<0?"background:#fee2e2;color:#b91c1c":(dLeft<=7?"background:#fef3c7;color:#b45309":"background:#dcfce7;color:#15803d");
       const remBtnText=dLeft<0?"🚨 Expired Remind":(dLeft<=7?"⏰ Remind ("+dLeft+"d)":"⏰ Remind");
 
-      box.innerHTML+='<div class="m-row"><div class="m-head"><div style="display:flex;align-items:center;gap:10px"><div class="avatar" onclick="triggerLatePhoto('+m.row+')">'+avatarHtml+'</div><div><div style="font-weight:bold;font-size:15px">'+m.name+' <span style="font-size:11px;color:#6b7280;font-weight:normal">('+m.gender+', '+m.age+'y)</span></div><div style="font-size:12px;color:#6b7280">'+m.pack.split('-')[0].trim()+' · till '+m.endDate+'</div></div></div><span class="status-tag '+tagClass+'">'+tagText+'</span></div><div class="m-btns"><button class="sm-btn" style="background:#111827;color:#fff" onclick="openPayModal('+m.row+')">🔄 Renew / Pay</button><a class="sm-btn" style="'+remBtnStyle+'" href="'+remindUrl+'" target="_blank">'+remBtnText+'</a><button class="sm-btn" style="background:#f3f4f6;color:#374151" onclick="triggerLatePhoto('+m.row+')">📷 '+(m.photo?'Photo':'Add Photo')+'</button></div></div>';
+      box.innerHTML+='<div class="m-row"><div class="m-head"><div style="display:flex;align-items:center;gap:10px"><div class="avatar" onclick="triggerLatePhoto('+m.row+')">'+avatarHtml+'</div><div><div style="font-weight:bold;font-size:15px">'+m.name+' <span style="font-size:11px;color:#6b7280;font-weight:normal">('+m.gender+', '+m.age+'y)</span></div><div style="font-size:12px;color:#6b7280">'+m.pack.split('-')[0].trim()+' · till '+m.endDate+'</div></div></div><span class="status-tag '+tagClass+'">'+tagText+'</span></div><div class="m-btns"><button class="sm-btn" style="background:#111827;color:#fff" onclick="openPayModal('+m.row+',\'renewal\')">🔄 Renew / Pay</button><a class="sm-btn" style="'+remBtnStyle+'" href="'+remindUrl+'" target="_blank">'+remBtnText+'</a><button class="sm-btn" style="background:#f3f4f6;color:#374151" onclick="triggerLatePhoto('+m.row+')">📷 '+(m.photo?'Photo':'Add Photo')+'</button></div></div>';
     });
   }
 
@@ -588,29 +641,80 @@
       const safeName=m.name.replace(/'/g,"\\'");
       const isRen=(m.status==="Pending Renewal");
       const badgeHtml=isRen?'<span class="status-tag" style="background:#dbeafe;color:#1d4ed8">RENEWAL</span>':'<span class="status-tag tag-soon">NEW</span>';
-      box.innerHTML+='<div class="m-row"><div class="m-head"><div><div style="font-weight:bold">'+m.name+' ('+m.gender+', '+m.age+'y)</div><div style="font-size:12px;color:#6b7280">'+m.pack+' · UTR: '+m.utr+'</div></div>'+badgeHtml+'</div><div class="m-btns">'+(m.screenshot&&m.screenshot.startsWith("http")?'<a class="sm-btn" style="background:#dbeafe;color:#1d4ed8" href="'+m.screenshot+'" target="_blank">🖼️ View Receipt</a>':'')+'<button class="sm-btn" style="background:#16a34a;color:#fff" onclick="approveOrDelete(\'approve\','+m.row+',\''+safeName+'\')">✅ Approve & WhatsApp</button><button class="sm-btn" style="background:#fee2e2;color:#b91c1c" onclick="approveOrDelete(\'delete\','+m.row+',\''+safeName+'\')">🗑️ Remove</button></div></div>';
+      box.innerHTML+='<div class="m-row"><div class="m-head"><div><div style="font-weight:bold">'+m.name+' ('+m.gender+', '+m.age+'y)</div><div style="font-size:12px;color:#6b7280">'+m.pack+' · UTR: '+m.utr+'</div></div>'+badgeHtml+'</div><div class="m-btns">'+(m.screenshot&&m.screenshot.startsWith("http")?'<a class="sm-btn" style="background:#dbeafe;color:#1d4ed8" href="'+m.screenshot+'" target="_blank">🖼️ View Receipt</a>':'')+'<button class="sm-btn" style="background:#16a34a;color:#fff" onclick="approveOrDelete(\'approve\','+m.row+',\''+safeName+'\')">✅ Approve & Receipt</button><button class="sm-btn" style="background:#fee2e2;color:#b91c1c" onclick="approveOrDelete(\'delete\','+m.row+',\''+safeName+'\')">🗑️ Remove</button></div></div>';
     });
   }
 
+  function getPriceFromPack(p){
+    const m=String(p||"").replace(/,/g,'').match(/₹\s*(\d+)/)||String(p||"").match(/(\d+)\s*$/);
+    return m?Number(m[1]):0;
+  }
+
   async function approveOrDelete(action,row,name){
-    if(!confirm((action==="approve"?"Approve & send WhatsApp to ":"Move to Rejected log: ")+name+"?"))return;
+    if(!confirm((action==="approve"?"Approve & generate receipt for ":"Move to Rejected log: ")+name+"?"))return;
     const m=allMembers.find(x=>x.row===row);
+    await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:action,row:row})});
     if(action==="approve"&&m){
       const isRen=(m.status==="Pending Renewal");
       const cleanPk=isRen?(m.pack.split(" -> ")[1]||m.pack):m.pack;
-      const url=buildWelcomeLink(m.mobile,m.name,cleanPk,m.startDate,m.endDate,0,"UPI",isRen);
-      window.open(url,"_blank");
+      const amt=getPriceFromPack(cleanPk);
+      openOfficialReceipt({
+        name:m.name,mobile:m.mobile,address:m.address,photo:m.photo,
+        pack:cleanPk,start:m.startDate,end:m.endDate,
+        amount:amt,mode:"UPI",type:isRen?"PLAN RENEWAL":"NEW ADMISSION"
+      });
     }
-    await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:action,row:row})});
     setTimeout(loadMembers,1200);
   }
-  function openPayModal(rowNum){
+  const VERIFIED_BASE = "https://github.io";
+  const VERIFIED_RENEW = VERIFIED_BASE + "/renew.html";
+  const VERIFIED_RECEIPT = VERIFIED_BASE + "/receipt.html";
+
+  function buildRemindLink(m,dLeft){
+    const cleanMob=String(m.mobile||"").replace(/\D/g,'').slice(-10);
+    const statusLine=dLeft<0?("Hi *"+m.name+"*, your *"+m.pack+"* at Demo Fitness Club *expired on "+m.endDate+"*."):("Hi *"+m.name+"*, your *"+m.pack+"* at Demo Fitness Club expires on *"+m.endDate+"* ("+dLeft+" days left).");
+    const msg="🔔 *Membership Renewal Reminder - Demo Fitness Club*\n\n"+statusLine+"\n\n💳 *Renewal Plans:*\n• Monthly: ₹500\n• Quarterly: ₹1,400\n• 6-Monthly: ₹2,500\n• Yearly: ₹4,500\n\n📲 *Pay via UPI ID:* "+UPI_ID+"\n🖼️ *Scan QR & Submit Receipt:* "+VERIFIED_RENEW;
+    return WA_BASE+cleanMob+"?text="+encodeURIComponent(msg);
+  }
+
+  function openOfficialReceipt(data){
+    const q=new URLSearchParams({
+      name:data.name||"Member",
+      mobile:data.mobile||"-",
+      address:data.address||"Not provided",
+      photo:data.photo||"",
+      pack:data.pack||"-",
+      start:data.start||"-",
+      end:data.end||"-",
+      amount:String(data.amount||0),
+      mode:data.mode||"UPI",
+      type:data.type||"MEMBERSHIP RECEIPT",
+      date:new Date().toLocaleDateString('en-IN')
+    });
+    const recUrl=VERIFIED_RECEIPT+"?"+q.toString();
+    const cleanMob=String(data.mobile||"").replace(/\D/g,'').slice(-10);
+    const waMsg="🧾 *Official Membership Receipt - Demo Fitness Club*\n📍 "+GYM_ADDRESS+"\n\nHi *"+data.name+"*, here is your *"+data.type+"* receipt:\n📋 *Plan:* "+data.pack+"\n📅 *Start Date:* "+data.start+"\n⏳ *Valid Till:* "+data.end+"\n💰 *Paid:* ₹"+data.amount+" ("+data.mode+")\n\n🔗 *View & Download Receipt:*\n"+recUrl;
+    document.getElementById('rec-preview-box').innerHTML=
+      '<div><b>🏋️ Demo Fitness Club</b></div>'
+      +'<div style="font-size:11px;color:#6b7280;margin-bottom:8px">📍 '+GYM_ADDRESS+'</div>'
+      +'<div><b>Client:</b> '+data.name+' ('+data.mobile+')</div>'
+      +'<div><b>Client Address:</b> '+(data.address||"Not provided")+'</div>'
+      +'<div><b>Type:</b> '+data.type+' · <b>Plan:</b> '+data.pack+'</div>'
+      +'<div><b>Start Date:</b> '+data.start+' → <b>End Date:</b> '+data.end+'</div>'
+      +'<div><b>Paid:</b> ₹'+data.amount+' ('+data.mode+')</div>';
+    document.getElementById('rec-wa-btn').href=WA_BASE+cleanMob+"?text="+encodeURIComponent(waMsg);
+    document.getElementById('rec-open-btn').href=recUrl;
+    document.getElementById('modal-receipt').classList.remove('hidden');
+  }
+
+  function openPayModal(rowNum,defaultMode){
     const approved=allMembers.filter(m=>m.status==="Approved");
     if(!approved.length){alert("No approved members yet!");return}
     const sel=document.getElementById('pay-member-select');
     sel.innerHTML="";
     approved.forEach(m=>{sel.innerHTML+='<option value="'+m.row+'">'+m.name+' ('+m.mobile+')</option>'});
     if(rowNum)sel.value=String(rowNum);
+    document.getElementById('pay-action-type').value=defaultMode||"renewal";
     onPayMemberChange();
     document.getElementById('modal-pay').classList.remove('hidden');
   }
@@ -619,14 +723,14 @@
     const row=Number(document.getElementById('pay-member-select').value);
     const m=allMembers.find(x=>x.row===row);
     if(!m)return;
-    document.getElementById('pay-summary').innerHTML='<b>'+m.name+'</b> · '+m.pack+'<br>Paid: ₹'+m.amountPaid+' · Due: ₹'+m.dueAmount;
+    document.getElementById('pay-summary').innerHTML='<b>'+m.name+'</b> · '+m.pack+'<br>Start: '+m.startDate+' · End: '+m.endDate+'<br>Paid: ₹'+m.amountPaid+' · Due: ₹'+m.dueAmount;
     toggleRenewPack();
   }
 
   function toggleRenewPack(){
-    const isRen=document.getElementById('pay-is-renewal').checked;
-    document.getElementById('renew-pack-box').classList.toggle('hidden',!isRen);
-    if(isRen)onRenewPackChange();
+    const modeType=document.getElementById('pay-action-type').value;
+    document.getElementById('renew-pack-box').classList.toggle('hidden',modeType==="due_only");
+    if(modeType!=="due_only")onRenewPackChange();
     else{
       const row=Number(document.getElementById('pay-member-select').value);
       const m=allMembers.find(x=>x.row===row);
@@ -642,20 +746,40 @@
   async function submitPayment(){
     const btn=document.getElementById('btn-submit-pay');
     btn.disabled=true;btn.innerText="Recording...";
+    const row=Number(document.getElementById('pay-member-select').value);
+    const m=allMembers.find(x=>x.row===row);
+    const modeType=document.getElementById('pay-action-type').value;
     const p=document.getElementById('pay-pack');
+    const months=Number(p.options[p.selectedIndex].getAttribute('data-months'));
+    const amt=Number(document.getElementById('pay-amount').value||0);
+    const md=document.getElementById('pay-method').value;
+
     const payload={
       action:"record_payment",
-      row:Number(document.getElementById('pay-member-select').value),
-      isRenewal:document.getElementById('pay-is-renewal').checked,
+      row:row,
+      modeType:modeType,
+      isRenewal:(modeType!=="due_only"),
       pack:p.value,
-      months:Number(p.options[p.selectedIndex].getAttribute('data-months')),
-      amount:Number(document.getElementById('pay-amount').value||0),
-      method:document.getElementById('pay-method').value,
+      months:months,
+      amount:amt,
+      method:md,
       ref:document.getElementById('pay-ref').value.trim()
     };
     await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)});
-    btn.disabled=false;btn.innerText="Record Payment";
+    btn.disabled=false;btn.innerText="Save & Open Receipt";
     closeModal('modal-pay');
+
+    if(m){
+      const todayIso=new Date().toISOString().split('T')[0];
+      const newStart=modeType==="re_admission"?new Date().toLocaleDateString('en-IN'):m.startDate;
+      const calcEnd=modeType==="due_only"?m.endDate:calcExpiryClient(todayIso,months);
+      const rType=modeType==="re_admission"?"RE-ADMISSION":(modeType==="renewal"?"PLAN RENEWAL":"DUE PAYMENT RECEIPT");
+      openOfficialReceipt({
+        name:m.name,mobile:m.mobile,address:m.address,photo:m.photo,
+        pack:modeType==="due_only"?m.pack:p.value,
+        start:newStart,end:calcEnd,amount:amt,mode:md,type:rType
+      });
+    }
     setTimeout(loadMembers,1200);
   }
 
@@ -688,19 +812,22 @@
     if(fInput.files.length>0)photoUrl=await uploadImg(fInput.files[0]);
     const pk=document.getElementById('add-pack').value,st=document.getElementById('add-start').value,en=document.getElementById('add-end').value;
     const md=document.getElementById('add-mode').value,pd=Number(document.getElementById('add-paid').value||0);
-    const waUrl=buildWelcomeLink(mobile,name,pk,st,en,pd,md,false);
+    const addr=document.getElementById('add-address').value.trim();
     const payload={
       action:"manual_add",name:name,mobile:mobile,age:age,
       gender:document.getElementById('add-gender').value,
       experience:document.getElementById('add-exp').value,
-      address:document.getElementById('add-address').value.trim(),
+      address:addr,
       pack:pk,customStart:st,customEnd:en,paymentMode:md,amountPaid:pd,photoUrl:photoUrl
     };
-    window.open(waUrl,"_blank");
     await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)});
     ['add-name','add-mobile','add-age','add-address','add-photo'].forEach(id=>document.getElementById(id).value="");
-    btn.disabled=false;btn.innerText="Save & Approve Member";
+    btn.disabled=false;btn.innerText="Save & Open Receipt";
     closeModal('modal-add');
+    openOfficialReceipt({
+      name:name,mobile:mobile,address:addr,photo:photoUrl,
+      pack:pk,start:st,end:en,amount:pd,mode:md,type:"NEW ADMISSION"
+    });
     setTimeout(loadMembers,1200);
   }
 

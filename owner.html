@@ -5,141 +5,489 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Demo Fitness Club - Owner</title>
   <style>
-    body{font-family:Arial,sans-serif;background:#0f172a;color:#f8fafc;margin:0;padding:16px}
-    .container{max-width:600px;margin:0 auto}
-    .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-    .refresh-btn{background:#334155;color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:bold}
-    .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
-    .stat-card{background:#1e293b;padding:12px;border-radius:12px;text-align:center}
-    .stat-num{font-size:22px;font-weight:bold;color:#38bdf8}
-    .stat-label{font-size:12px;color:#94a3b8;margin-top:4px}
-    .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:14px;background:#1e293b;padding:6px;border-radius:12px}
-    .tab-btn{padding:10px 4px;border:none;border-radius:8px;font-size:13px;font-weight:bold;cursor:pointer;background:transparent;color:#94a3b8}
-    .tab-btn.active{background:#38bdf8;color:#0f172a}
-    .search-box,.form-card input,.form-card select{width:100%;padding:11px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;box-sizing:border-box;font-size:14px;margin-bottom:12px}
-    .member-card{background:#1e293b;padding:15px;border-radius:12px;margin-bottom:12px;border-left:4px solid #f59e0b}
-    .member-card.approved{border-left-color:#22c55e}
-    .member-top{display:flex;justify-content:space-between;align-items:center}
-    .badge{font-size:11px;padding:4px 8px;border-radius:6px;font-weight:bold;background:#78350f;color:#fbbf24}
-    .badge.ok{background:#14532d;color:#4ade80}
-    .details{font-size:13px;color:#cbd5e1;margin-top:8px;line-height:1.6}
-    .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-    .btn{text-align:center;padding:9px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:bold;border:none;cursor:pointer}
-    .btn-wa{background:#16a34a;color:#fff}
-    .btn-proof{background:#3b82f6;color:#fff}
-    .btn-approve{background:#10b981;color:#052e16}
-    .btn-remove{background:#ef4444;color:#fff;grid-column:span 2}
-    .btn-disabled{background:#334155;color:#64748b;pointer-events:none}
-    .form-card{background:#1e293b;padding:18px;border-radius:14px}
-    .form-card label{display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;font-weight:bold}
-    .form-card input,.form-card select{background:#0f172a;border-color:#475569}
-    .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .save-btn{width:100%;padding:13px;background:#22c55e;color:#052e16;border:none;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer}
-    #pin-screen{max-width:340px;margin:80px auto;background:#1e293b;padding:25px;border-radius:16px;text-align:center}
-    #pin-input{width:100%;padding:12px;font-size:20px;text-align:center;letter-spacing:6px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;margin:15px 0}
-    .login-btn{width:100%;padding:12px;background:#38bdf8;color:#0f172a;border:none;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer}
-    .hidden{display:none}
+    *{box-sizing:border-box}
+    body{font-family:Arial,sans-serif;background:#f4f5f7;color:#111827;margin:0;padding:16px 16px 90px}
+    .container{max-width:480px;margin:0 auto}
+    .top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo-box{width:40px;height:40px;background:#111;color:#d9f99d;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:15px}
+    .owner-pill{background:#d9f99d;color:#365314;font-size:11px;font-weight:bold;padding:2px 8px;border-radius:6px;display:inline-block;margin-top:2px}
+    .icon-btn{background:#fff;border:1px solid #e5e7eb;padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:bold;font-size:13px}
+    .period-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+    .period-btn{background:#fff;border:1px solid #e5e7eb;padding:9px 4px;border-radius:20px;font-size:12px;font-weight:bold;color:#374151;cursor:pointer}
+    .period-btn.active{background:#111827;color:#fff;border-color:#111827}
+    .dark-card{background:#18181b;color:#fff;padding:20px;border-radius:20px;margin-bottom:14px;box-shadow:0 6px 18px rgba(0,0,0,0.12)}
+    .big-amt{font-size:32px;font-weight:bold;margin:6px 0 4px}
+    .bar-bg{height:8px;background:#3f3f46;border-radius:6px;overflow:hidden;margin:14px 0 10px;display:flex}
+    .bar-upi{background:#3b82f6;height:100%}
+    .bar-cash{background:#bef264;height:100%}
+    .split-row{display:flex;justify-content:space-between;font-size:13px;color:#e4e4e7}
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+    .mini-card{background:#fff;padding:14px 10px;border-radius:16px;border:1px solid #f3f4f6;box-shadow:0 2px 6px rgba(0,0,0,0.03)}
+    .mini-num{font-size:20px;font-weight:bold;margin-bottom:4px}
+    .mini-lbl{font-size:12px;color:#6b7280}
+    .quick-card{background:#fff;padding:16px 8px;border-radius:16px;text-align:center;border:1px solid #e5e7eb;cursor:pointer;font-weight:bold;font-size:12px;color:#111}
+    .quick-icon{width:34px;height:34px;background:#f3f4f6;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:16px}
+    .search-box{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #e5e7eb;background:#fff;font-size:14px;margin-bottom:12px}
+    .filter-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+    .filter-pill{background:#fff;border:1px solid #e5e7eb;padding:7px 12px;border-radius:20px;font-size:12px;font-weight:bold;white-space:nowrap;cursor:pointer;color:#374151}
+    .filter-pill.active{background:#111827;color:#fff;border-color:#111827}
+    .m-row{background:#fff;padding:14px;border-radius:16px;margin-bottom:10px;border:1px solid #f3f4f6;box-shadow:0 2px 6px rgba(0,0,0,0.03)}
+    .m-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .avatar{width:44px;height:44px;border-radius:50%;background:#e5e7eb;color:#6b7280;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:15px;overflow:hidden;flex-shrink:0;border:2px solid #f3f4f6}
+    .avatar img{width:100%;height:100%;object-fit:cover}
+    .status-tag{font-size:11px;font-weight:bold;padding:4px 10px;border-radius:12px}
+    .tag-active{background:#dcfce7;color:#15803d}
+    .tag-due{background:#fee2e2;color:#b91c1c}
+    .tag-soon{background:#fef3c7;color:#b45309}
+    .m-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid #f3f4f6}
+    .sm-btn{padding:7px 10px;border-radius:8px;font-size:12px;font-weight:bold;border:none;cursor:pointer;text-decoration:none;display:inline-block}
+    .bottom-nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:460px;background:#bef264;padding:6px;border-radius:30px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;box-shadow:0 8px 24px rgba(0,0,0,0.18);z-index:50}
+    .nav-item{border:none;background:transparent;padding:8px 4px;border-radius:24px;font-size:11px;font-weight:bold;color:#1a2e05;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+    .nav-item.active{background:#18181b;color:#fff}
+    .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
+    .modal-box{background:#fff;width:100%;max-width:420px;border-radius:20px;padding:20px;max-height:90vh;overflow-y:auto}
+    .modal-box label{display:block;font-size:12px;font-weight:bold;color:#374151;margin:10px 0 4px}
+    .modal-box input,.modal-box select{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:10px;font-size:14px}
+    .primary-btn{width:100%;padding:13px;background:#18181b;color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:bold;margin-top:14px;cursor:pointer}
+    #pin-screen{max-width:340px;margin:80px auto;background:#fff;padding:25px;border-radius:20px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,0.08)}
+    #pin-input{width:100%;padding:12px;font-size:20px;text-align:center;letter-spacing:6px;border-radius:10px;border:1px solid #d1d5db;margin:15px 0}
+    .hidden{display:none!important}
   </style>
 </head>
 <body>
 <div id="pin-screen">
   <h2>🔒 Owner Login</h2>
-  <p style="color:#94a3b8;font-size:14px">Enter 4-digit Owner PIN</p>
+  <p style="color:#6b7280;font-size:13px">Enter 4-digit Owner PIN</p>
   <input type="password" id="pin-input" maxlength="4" placeholder="••••">
-  <button class="login-btn" onclick="unlock()">Open Dashboard</button>
+  <button class="primary-btn" onclick="unlock()">Open Dashboard</button>
 </div>
-<div id="dashboard" class="container hidden">
-  <div class="header"><h2>💪 Demo Fitness Owner</h2><button class="refresh-btn" onclick="loadMembers()">↻ Refresh</button></div>
-  <div class="stats">
-    <div class="stat-card"><div class="stat-num" id="total-count">0</div><div class="stat-label">Total</div></div>
-    <div class="stat-card"><div class="stat-num" id="approved-count" style="color:#4ade80">0</div><div class="stat-label">Approved</div></div>
-    <div class="stat-card"><div class="stat-num" id="pending-count" style="color:#fbbf24">0</div><div class="stat-label">Pending</div></div>
-  </div>
-  <div class="tabs">
-    <button class="tab-btn active" id="tab-approved" onclick="switchTab('approved')">✅ Approved (<span id="tab-app-num">0</span>)</button>
-    <button class="tab-btn" id="tab-pending" onclick="switchTab('pending')">⏳ Pending (<span id="tab-pen-num">0</span>)</button>
-    <button class="tab-btn" id="tab-add" onclick="switchTab('add')">➕ Add Member</button>
-  </div>
-  <div id="list-section">
-    <input type="text" class="search-box" id="search" placeholder="🔍 Search member by name or mobile..." oninput="renderList()">
-    <div id="member-list">Loading members...</div>
-  </div>
-  <div id="add-section" class="form-card hidden">
-    <h3 style="margin-top:0;color:#38bdf8">Add Existing or Cash Member</h3>
-    <label>Full Name</label><input type="text" id="m-name" placeholder="Enter member name">
-    <label>Mobile Number (WhatsApp)</label><input type="tel" id="m-mobile" placeholder="e.g. 9876543210">
-    <div class="row2">
-      <div><label>Age</label><input type="number" id="m-age" placeholder="e.g. 25"></div>
-      <div><label>Experience</label><select id="m-exp"><option value="New to Gym">New to Gym</option><option value="Experienced">Experienced</option></select></div>
+
+<div id="app" class="container hidden">
+  <div class="top-bar">
+    <div class="brand">
+      <div class="logo-box">DF</div>
+      <div>
+        <div style="font-weight:bold;font-size:17px">Demo Fitness Club</div>
+        <span class="owner-pill">Owner</span>
+      </div>
     </div>
-    <label>Membership Pack</label>
-    <select id="m-pack" onchange="autoCalcEnd()">
-      <option value="Monthly - ₹500" data-days="30">Monthly - ₹500</option>
-      <option value="Quarterly - ₹1,400" data-days="90">Quarterly - ₹1,400</option>
-      <option value="6-Monthly - ₹2,500" data-days="180">6-Monthly - ₹2,500</option>
-      <option value="Yearly - ₹4,500" data-days="365">Yearly - ₹4,500</option>
+    <button class="icon-btn" onclick="loadMembers()">↻ Sync</button>
+  </div>
+
+  <div id="view-dashboard">
+    <div class="period-tabs">
+      <button class="period-btn active" onclick="setPeriod('today',this)">Today</button>
+      <button class="period-btn" onclick="setPeriod('week',this)">This week</button>
+      <button class="period-btn" onclick="setPeriod('month',this)">This month</button>
+      <button class="period-btn" onclick="setPeriod('last',this)">Last</button>
+    </div>
+
+    <div class="dark-card">
+      <div style="font-size:13px;color:#a1a1aa" id="col-title">₹ Collection · Today</div>
+      <div class="big-amt" id="col-total">₹0</div>
+      <div style="font-size:12px;color:#a1a1aa" id="col-count">0 payments</div>
+      <div class="bar-bg">
+        <div class="bar-upi" id="bar-upi" style="width:50%"></div>
+        <div class="bar-cash" id="bar-cash" style="width:50%"></div>
+      </div>
+      <div class="split-row">
+        <span>🔵 UPI <b id="col-upi">₹0</b></span>
+        <span>🟢 Cash <b id="col-cash">₹0</b></span>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div class="mini-card"><div class="mini-num" style="color:#16a34a" id="cnt-adm">0</div><div class="mini-lbl">Admissions</div></div>
+      <div class="mini-card"><div class="mini-num" style="color:#2563eb" id="cnt-ren">0</div><div class="mini-lbl">Renewals</div></div>
+      <div class="mini-card"><div class="mini-num" style="color:#7c3aed" id="cnt-due">0</div><div class="mini-lbl">Due paid</div></div>
+    </div>
+
+    <div class="grid3" style="margin-top:18px">
+      <div class="quick-card" onclick="openAddModal()"><div class="quick-icon">➕</div>Add member</div>
+      <div class="quick-card" onclick="openPayModal(null)"><div class="quick-icon">₹</div>Record payment</div>
+      <div class="quick-card" onclick="openQrModal()"><div class="quick-icon">📱</div>Show QR</div>
+    </div>
+  </div>
+
+  <div id="view-members" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h2 style="margin:0;font-size:22px">Members <span id="hdr-mem-cnt" style="background:#d9f99d;font-size:13px;padding:3px 9px;border-radius:12px">0</span></h2>
+      <button class="icon-btn" onclick="openAddModal()">+ Add</button>
+    </div>
+    <input type="text" class="search-box" id="search-box" placeholder="🔍 Search name or phone" oninput="renderMembers()">
+    <div class="filter-row">
+      <button class="filter-pill active" id="f-all" onclick="setFilter('all')">All 0</button>
+      <button class="filter-pill" id="f-active" onclick="setFilter('active')">Active 0</button>
+      <button class="filter-pill" id="f-unpaid" onclick="setFilter('unpaid')">Unpaid 0</button>
+      <button class="filter-pill" id="f-soon" onclick="setFilter('soon')">Ending soon 0</button>
+    </div>
+    <div id="members-list"></div>
+  </div>
+
+  <div id="view-pending" class="hidden">
+    <h2 style="margin:0 0 12px;font-size:20px">⏳ Pending QR Approvals</h2>
+    <div id="pending-list"></div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-item active" id="nav-dashboard" onclick="switchNav('dashboard')"><span>🏠</span>Dashboard</button>
+    <button class="nav-item" id="nav-members" onclick="switchNav('members')"><span>👥</span>Members</button>
+    <button class="nav-item" id="nav-pending" onclick="switchNav('pending')"><span>⏳</span>Pending (<span id="nav-pen-cnt">0</span>)</button>
+    <button class="nav-item" id="nav-qr" onclick="openQrModal()"><span>📱</span>Show QR</button>
+  </div>
+</div>
+
+<div id="modal-pay" class="modal-bg hidden">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0">Record Payment / Renew</h3>
+      <button class="icon-btn" onclick="closeModal('modal-pay')">✕</button>
+    </div>
+    <label>Select Member</label>
+    <select id="pay-member-select" onchange="onPayMemberChange()"></select>
+    <div id="pay-summary" style="background:#f3f4f6;padding:10px;border-radius:10px;font-size:12px;margin-top:8px;color:#374151"></div>
+
+    <div style="margin-top:10px;display:flex;align-items:center;gap:8px;background:#fefce8;padding:10px;border-radius:10px;border:1px solid #fef08a">
+      <input type="checkbox" id="pay-is-renewal" style="width:auto;margin:0" checked onchange="toggleRenewPack()">
+      <label for="pay-is-renewal" style="margin:0;font-size:12px;color:#854d0e">This is a renewal — also extend the plan</label>
+    </div>
+
+    <div id="renew-pack-box">
+      <label>Select Renewal Plan</label>
+      <select id="pay-pack" onchange="onRenewPackChange()">
+        <option value="Monthly - ₹500" data-days="30" data-price="500">Monthly - ₹500 (30 days)</option>
+        <option value="Quarterly - ₹1,400" data-days="90" data-price="1400">Quarterly - ₹1,400 (90 days)</option>
+        <option value="6-Monthly - ₹2,500" data-days="180" data-price="2500">6-Monthly - ₹2,500 (180 days)</option>
+        <option value="Yearly - ₹4,500" data-days="365" data-price="4500">Yearly - ₹4,500 (365 days)</option>
+      </select>
+    </div>
+
+    <label>Amount Received (₹)</label>
+    <input type="number" id="pay-amount" placeholder="e.g. 500">
+
+    <label>Payment Method</label>
+    <select id="pay-method">
+      <option value="Cash">Cash</option>
+      <option value="UPI">UPI</option>
     </select>
-    <div class="row2">
-      <div><label>Starting Date</label><input type="date" id="m-start" onchange="autoCalcEnd()"></div>
-      <div><label>Ending Date</label><input type="date" id="m-end"></div>
-    </div>
-    <label>Payment Type / Note</label>
-    <select id="m-note"><option value="Cash Paid">Cash Paid</option><option value="Existing Member">Existing Member</option><option value="UPI Paid Direct">UPI Paid Direct</option></select>
-    <button class="save-btn" id="save-btn" onclick="saveManualMember()">✅ Add & Approve Member</button>
+
+    <label>Reference (Optional)</label>
+    <input type="text" id="pay-ref" placeholder="UPI ref, receipt no.">
+
+    <button class="primary-btn" id="btn-submit-pay" onclick="submitPayment()">Record Payment</button>
   </div>
 </div>
+
+<div id="modal-add" class="modal-bg hidden">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0">Add Member (Cash / UPI)</h3>
+      <button class="icon-btn" onclick="closeModal('modal-add')">✕</button>
+    </div>
+    <label>Full Name</label><input type="text" id="add-name" placeholder="Enter member name">
+    <label>Mobile Number (WhatsApp)</label><input type="tel" id="add-mobile" placeholder="e.g. 9876543210">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div><label>Age</label><input type="number" id="add-age" placeholder="25"></div>
+      <div><label>Gender</label><select id="add-gender"><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div>
+    </div>
+    <label>Experience</label>
+    <select id="add-exp"><option value="New to Gym">New to Gym</option><option value="Experienced">Experienced</option></select>
+    <label>Membership Pack</label>
+    <select id="add-pack" onchange="calcAddEnd()">
+      <option value="Monthly - ₹500" data-days="30" data-price="500">Monthly - ₹500</option>
+      <option value="Quarterly - ₹1,400" data-days="90" data-price="1400">Quarterly - ₹1,400</option>
+      <option value="6-Monthly - ₹2,500" data-days="180" data-price="2500">6-Monthly - ₹2,500</option>
+      <option value="Yearly - ₹4,500" data-days="365" data-price="4500">Yearly - ₹4,500</option>
+    </select>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div><label>Start Date</label><input type="date" id="add-start" onchange="calcAddEnd()"></div>
+      <div><label>End Date</label><input type="date" id="add-end"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div><label>Payment Mode</label><select id="add-mode"><option value="Cash">Cash</option><option value="UPI">UPI</option></select></div>
+      <div><label>Amount Paid (₹)</label><input type="number" id="add-paid" value="500"></div>
+    </div>
+    <label>Member Photo (Optional)</label>
+    <input type="file" id="add-photo" accept="image/*">
+    <button class="primary-btn" id="btn-submit-add" onclick="submitNewMember()">Save & Approve Member</button>
+  </div>
+</div>
+
+<div id="modal-qr" class="modal-bg hidden">
+  <div class="modal-box" style="text-align:center">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0">Gym Registration & UPI QR</h3>
+      <button class="icon-btn" onclick="closeModal('modal-qr')">✕</button>
+    </div>
+    <p style="font-size:13px;color:#6b7280">Ask walk-in member to scan to register or pay</p>
+    <img src="WhatsApp Image 2026-12-22 at 7.15.29 PM.jpeg" style="width:210px;border-radius:12px;margin:10px auto;display:block;border:1px solid #e5e7eb">
+    <div style="background:#f3f4f6;padding:8px;border-radius:8px;font-weight:bold;font-size:13px">UPI: anujmahato2007@okhdfcbank</div>
+  </div>
+</div>
+<input type="file" id="hidden-photo-input" accept="image/*" class="hidden" onchange="handleLatePhotoUpload()">
 <script>
-  const OWNER_PIN="1234",SCRIPT_URL=atob("aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6aDJDRFlnV0Q3R3NfRTdTSGRFYnVncHpwclpyS3I4WE9NNW1qakJ2NG9ZZEhjQTFmS3ItU3dWTG5WRmNvMkd4VVkvZXhlYw=="),WA_BASE=atob("aHR0cHM6Ly93YS5tZS85MQ==");
-  let allMembers=[],currentTab="approved";
-  function unlock(){if(document.getElementById('pin-input').value===OWNER_PIN){document.getElementById('pin-screen').classList.add('hidden');document.getElementById('dashboard').classList.remove('hidden');setDefaultDates();loadMembers()}else alert("Wrong PIN!")}
-  function setDefaultDates(){document.getElementById('m-start').value=new Date().toISOString().split('T')[0];autoCalcEnd()}
-  function autoCalcEnd(){const s=document.getElementById('m-start').value;if(!s)return;const p=document.getElementById('m-pack'),days=parseInt(p.options[p.selectedIndex].getAttribute('data-days')),d=new Date(s);d.setDate(d.getDate()+days);document.getElementById('m-end').value=d.toISOString().split('T')[0]}
-  function switchTab(t){currentTab=t;['approved','pending','add'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('active',t===x));document.getElementById('list-section').classList.toggle('hidden',t==='add');document.getElementById('add-section').classList.toggle('hidden',t!=='add');if(t!=='add')renderList()}
-  async function saveManualMember(){
-    const name=document.getElementById('m-name').value.trim(),mobile=document.getElementById('m-mobile').value.trim(),age=document.getElementById('m-age').value.trim();
-    if(!name||!mobile||!age){alert("Please fill Name, Mobile, and Age!");return}
-    const btn=document.getElementById('save-btn');btn.disabled=true;btn.innerText="Saving Member...";
-    try{
-      await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"manual_add",name:name,mobile:mobile,age:age,experience:document.getElementById('m-exp').value,pack:document.getElementById('m-pack').value,customStart:document.getElementById('m-start').value,customEnd:document.getElementById('m-end').value,paymentNote:document.getElementById('m-note').value})});
-      ['m-name','m-mobile','m-age'].forEach(id=>document.getElementById(id).value="");setDefaultDates();btn.disabled=false;btn.innerText="✅ Add & Approve Member";switchTab('approved');setTimeout(loadMembers,1000);
-    }catch(e){alert("Error adding member.");btn.disabled=false;btn.innerText="✅ Add & Approve Member"}
+  const OWNER_PIN="1234",SCRIPT_URL=atob("aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6aDJDRFlnV0Q3R3NfRTdTSGRFYnVncHpwclpyS3I4WE9NNW1qakJ2NG9ZZEhjQTFmS3ItU3dWTG5WRmNvMkd4VVkvZXhlYw=="),IMGBB_URL=atob("aHR0cHM6Ly9hcGkuaW1nYmIuY29tLzEvdXBsb2FkP2tleT0zNDllMDdiOWZhOTM1ZGJjZjNhZTg5ZjVjMWYyOGQwYQ=="),WA_BASE=atob("aHR0cHM6Ly93YS5tZS85MQ==");
+  let allMembers=[],curPeriod="today",curFilter="all",photoTargetRow=null;
+
+  function unlock(){
+    if(document.getElementById('pin-input').value===OWNER_PIN){
+      document.getElementById('pin-screen').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+      loadMembers();
+    }else alert("Wrong PIN!");
   }
-  async function loadMembers(){
-    document.getElementById('member-list').innerHTML='<p style="text-align:center;color:#94a3b8">Loading live data...</p>';
-    try{const res=await fetch(SCRIPT_URL);allMembers=(await res.json()).reverse();updateStats();renderList()}catch(e){document.getElementById('member-list').innerHTML='<p style="text-align:center;color:#f87171">Could not load data.</p>'}
+
+  function switchNav(tab){
+    ['dashboard','members','pending'].forEach(t=>{
+      document.getElementById('view-'+t).classList.toggle('hidden',t!==tab);
+      document.getElementById('nav-'+t).classList.toggle('active',t===tab);
+    });
   }
-  function updateStats(){const app=allMembers.filter(m=>m.status==="Approved").length,pen=allMembers.length-app;document.getElementById('total-count').innerText=allMembers.length;document.getElementById('approved-count').innerText=app;document.getElementById('pending-count').innerText=pen;document.getElementById('tab-app-num').innerText=app;document.getElementById('tab-pen-num').innerText=pen}
-  async function handleAction(action,rowNum,name){
-    if(!confirm(action==="approve"?"Approve membership for "+name+"?":"Remove "+name+"'s application?"))return;
-    document.getElementById('member-list').innerHTML='<p style="text-align:center;color:#38bdf8">Updating...</p>';
-    try{await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:action,row:rowNum})});setTimeout(loadMembers,1200)}catch(e){alert("Error updating.");loadMembers()}
+
+  function closeModal(id){document.getElementById(id).classList.add('hidden')}
+  function openQrModal(){document.getElementById('modal-qr').classList.remove('hidden')}
+
+  function parseDateObj(str){
+    if(!str)return null;
+    const d=new Date(str);
+    return isNaN(d.getTime())?null:d;
   }
-  async function renewMember(rowNum,name){
-    const choice=prompt("Renew "+name+" (Cash Paid):\nType 1 for Monthly (+30 days)\nType 2 for Quarterly (+90 days)\nType 3 for 6-Monthly (+180 days)\nType 4 for Yearly (+365 days)","1");
-    if(!choice)return;
-    const plans={"1":{pack:"Monthly - ₹500",days:30},"2":{pack:"Quarterly - ₹1,400",days:90},"3":{pack:"6-Monthly - ₹2,500",days:180},"4":{pack:"Yearly - ₹4,500",days:365}};
-    const selected=plans[choice.trim()];
-    if(!selected){alert("Invalid choice! Please type 1, 2, 3, or 4.");return}
-    document.getElementById('member-list').innerHTML='<p style="text-align:center;color:#38bdf8">Renewing membership...</p>';
-    try{
-      await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"renew",row:rowNum,pack:selected.pack,days:selected.days})});
-      setTimeout(loadMembers,1200);
-    }catch(e){alert("Error renewing.");loadMembers()}
+
+  function setPeriod(p,el){
+    curPeriod=p;
+    document.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('active'));
+    el.classList.add('active');
+    updateDashboard();
   }
-  function renderList(){
-    const q=document.getElementById('search').value.toLowerCase(),list=document.getElementById('member-list');list.innerHTML="";
-    const filtered=allMembers.filter(m=>(currentTab==="approved"?m.status==="Approved":m.status!=="Approved")&&(m.name.toLowerCase().includes(q)||m.mobile.includes(q)));
-    if(!filtered.length){list.innerHTML='<p style="text-align:center;color:#94a3b8">No '+currentTab+' members found.</p>';return}
+
+  function updateDashboard(){
+    const now=new Date(),todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    const labels={today:"Today",week:"This week",month:"This month",last:"Last month"};
+    document.getElementById('col-title').innerText="₹ Collection · "+labels[curPeriod];
+
+    let total=0,upi=0,cash=0,payCnt=0,adm=0,ren=0,duePaid=0;
+    allMembers.filter(m=>m.status==="Approved"&&m.amountPaid>0).forEach(m=>{
+      const d=parseDateObj(m.lastPayDate||m.startDate)||todayStart;
+      const diffDays=Math.floor((todayStart-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/86400000);
+      let inRange=false;
+      if(curPeriod==="today")inRange=(diffDays===0);
+      else if(curPeriod==="week")inRange=(diffDays>=0&&diffDays<7);
+      else if(curPeriod==="month")inRange=(d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear());
+      else if(curPeriod==="last"){
+        const lm=new Date(now.getFullYear(),now.getMonth()-1,1);
+        inRange=(d.getMonth()===lm.getMonth()&&d.getFullYear()===lm.getFullYear());
+      }
+      if(inRange){
+        const amt=Number(m.amountPaid||0);
+        total+=amt;payCnt++;
+        if((m.paymentMode||"").toLowerCase()==="cash")cash+=amt;else upi+=amt;
+        if(m.txType==="Renewal")ren++;else if(m.txType==="Due Paid")duePaid++;else adm++;
+      }
+    });
+
+    document.getElementById('col-total').innerText="₹"+total.toLocaleString('en-IN');
+    document.getElementById('col-count').innerText=payCnt+" payments";
+    document.getElementById('col-upi').innerText="₹"+upi.toLocaleString('en-IN');
+    document.getElementById('col-cash').innerText="₹"+cash.toLocaleString('en-IN');
+    const upiPct=total>0?Math.round((upi/total)*100):50;
+    document.getElementById('bar-upi').style.width=upiPct+"%";
+    document.getElementById('bar-cash').style.width=(100-upiPct)+"%";
+    document.getElementById('cnt-adm').innerText=adm;
+    document.getElementById('cnt-ren').innerText=ren;
+    document.getElementById('cnt-due').innerText=duePaid;
+  }
+
+  function setFilter(f){
+    curFilter=f;
+    ['all','active','unpaid','soon'].forEach(x=>document.getElementById('f-'+x).classList.toggle('active',x===f));
+    renderMembers();
+  }
+
+  function getDaysLeft(endStr){
+    const e=parseDateObj(endStr);
+    if(!e)return 999;
+    const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    return Math.ceil((e-today)/86400000);
+  }
+  function renderMembers(){
+    const q=document.getElementById('search-box').value.toLowerCase();
+    const approved=allMembers.filter(m=>m.status==="Approved");
+    const activeList=approved.filter(m=>getDaysLeft(m.endDate)>=0);
+    const unpaidList=approved.filter(m=>Number(m.dueAmount)>0);
+    const soonList=approved.filter(m=>{const d=getDaysLeft(m.endDate);return d>=0&&d<=7});
+
+    document.getElementById('hdr-mem-cnt').innerText=approved.length;
+    document.getElementById('f-all').innerText="All "+approved.length;
+    document.getElementById('f-active').innerText="Active "+activeList.length;
+    document.getElementById('f-unpaid').innerText="Unpaid "+unpaidList.length;
+    document.getElementById('f-soon').innerText="Ending soon "+soonList.length;
+
+    let base=approved;
+    if(curFilter==="active")base=activeList;
+    else if(curFilter==="unpaid")base=unpaidList;
+    else if(curFilter==="soon")base=soonList;
+
+    const filtered=base.filter(m=>m.name.toLowerCase().includes(q)||m.mobile.includes(q));
+    const box=document.getElementById('members-list');
+    box.innerHTML="";
+    if(!filtered.length){box.innerHTML='<p style="text-align:center;color:#6b7280;padding:20px">No members found.</p>';return}
+
     filtered.forEach(m=>{
-      const hasImg=m.screenshot&&m.screenshot.startsWith("http"),isApp=m.status==="Approved";
+      const dLeft=getDaysLeft(m.endDate),hasDue=Number(m.dueAmount)>0;
+      const tagClass=hasDue?"tag-due":(dLeft<=7?"tag-soon":"tag-active");
+      const tagText=hasDue?("Due ₹"+m.dueAmount):(dLeft<0?"Expired":(dLeft<=7?dLeft+"d left":"Active"));
+      const avatarHtml=m.photo?'<img src="'+m.photo+'">':'';
+      const safeName=m.name.replace(/'/g,"\\'");
       const msg=encodeURIComponent("Hi "+m.name+", your membership ("+m.pack+") at Demo Fitness Club expires on "+m.endDate+". Please renew to continue!");
       const waLink=WA_BASE+m.mobile.replace(/\D/g,'').slice(-10)+"?text="+msg;
-      const safeName=m.name.replace(/'/g,"\\'");
-      const receiptBtn=hasImg?'<a class="btn btn-proof" href="'+m.screenshot+'" target="_blank">🖼️ View Receipt</a>':'<span class="btn btn-disabled">'+(m.screenshot==="Added by Owner"?"Added by Owner":"No Screenshot")+'</span>';
-      const actionBtns=isApp?'<a class="btn btn-wa" href="'+waLink+'" target="_blank">💬 WhatsApp</a><button class="btn btn-approve" style="grid-column:span 2" onclick="renewMember('+m.row+',\''+safeName+'\')">🔄 Renew / Extend Validity</button>':'<button class="btn btn-approve" onclick="handleAction(\'approve\','+m.row+',\''+safeName+'\')">✅ Approve</button><button class="btn btn-remove" onclick="handleAction(\'delete\','+m.row+',\''+safeName+'\')">🗑️ Remove Application</button>';
-      list.innerHTML+='<div class="member-card '+(isApp?'approved':'')+'"><div class="member-top"><b style="font-size:17px">'+m.name+' <span style="font-size:13px;color:#94a3b8;font-weight:normal">('+m.age+' yrs · '+m.experience+')</span></b><span class="badge '+(isApp?'ok':'')+'">'+(isApp?'✅ Approved':'⏳ Pending')+'</span></div><div class="details">📦 <b>Pack:</b> '+m.pack+'<br>📅 <b>Valid:</b> '+m.startDate+' → <b>'+m.endDate+'</b><br>📱 <b>Mobile:</b> '+m.mobile+' · 🧾 <b>Ref:</b> '+m.utr+'</div><div class="actions">'+receiptBtn+actionBtns+'</div></div>';
+
+      box.innerHTML+='<div class="m-row"><div class="m-head"><div style="display:flex;align-items:center;gap:10px"><div class="avatar" onclick="triggerLatePhoto('+m.row+')">'+avatarHtml+'</div><div><div style="font-weight:bold;font-size:15px">'+m.name+' <span style="font-size:11px;color:#6b7280;font-weight:normal">('+m.gender+', '+m.age+'y)</span></div><div style="font-size:12px;color:#6b7280">'+m.pack.split('-')[0].trim()+' · till '+m.endDate+'</div></div></div><span class="status-tag '+tagClass+'">'+tagText+'</span></div><div class="m-btns"><button class="sm-btn" style="background:#111827;color:#fff" onclick="openPayModal('+m.row+')">🔄 Renew / Pay</button><a class="sm-btn" style="background:#dcfce7;color:#15803d" href="'+waLink+'" target="_blank">💬 WhatsApp</a><button class="sm-btn" style="background:#f3f4f6;color:#374151" onclick="triggerLatePhoto('+m.row+')">📷 '+(m.photo?'Change Photo':'Add Photo')+'</button>'+(m.screenshot&&m.screenshot.startsWith("http")?'<a class="sm-btn" style="background:#dbeafe;color:#1d4ed8" href="'+m.screenshot+'" target="_blank">🧾 Receipt</a>':'')+'</div></div>';
     });
+  }
+
+  function renderPending(){
+    const pen=allMembers.filter(m=>m.status!=="Approved");
+    document.getElementById('nav-pen-cnt').innerText=pen.length;
+    const box=document.getElementById('pending-list');
+    box.innerHTML="";
+    if(!pen.length){box.innerHTML='<p style="text-align:center;color:#6b7280;padding:20px">No pending approvals.</p>';return}
+    pen.forEach(m=>{
+      const safeName=m.name.replace(/'/g,"\\'");
+      box.innerHTML+='<div class="m-row"><div class="m-head"><div><div style="font-weight:bold">'+m.name+' ('+m.gender+', '+m.age+'y)</div><div style="font-size:12px;color:#6b7280">'+m.pack+' · UTR: '+m.utr+'</div></div><span class="status-tag tag-soon">Pending</span></div><div class="m-btns">'+(m.screenshot&&m.screenshot.startsWith("http")?'<a class="sm-btn" style="background:#dbeafe;color:#1d4ed8" href="'+m.screenshot+'" target="_blank">🖼️ View Receipt</a>':'')+'<button class="sm-btn" style="background:#16a34a;color:#fff" onclick="approveOrDelete(\'approve\','+m.row+',\''+safeName+'\')">✅ Approve</button><button class="sm-btn" style="background:#fee2e2;color:#b91c1c" onclick="approveOrDelete(\'delete\','+m.row+',\''+safeName+'\')">🗑️ Remove</button></div></div>';
+    });
+  }
+
+  async function approveOrDelete(action,row,name){
+    if(!confirm((action==="approve"?"Approve ":"Remove ")+name+"?"))return;
+    await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:action,row:row})});
+    setTimeout(loadMembers,1200);
+  }
+
+  function openPayModal(rowNum){
+    const approved=allMembers.filter(m=>m.status==="Approved");
+    if(!approved.length){alert("No approved members yet!");return}
+    const sel=document.getElementById('pay-member-select');
+    sel.innerHTML="";
+    approved.forEach(m=>{sel.innerHTML+='<option value="'+m.row+'">'+m.name+' ('+m.mobile+')</option>'});
+    if(rowNum)sel.value=String(rowNum);
+    onPayMemberChange();
+    document.getElementById('modal-pay').classList.remove('hidden');
+  }
+
+  function onPayMemberChange(){
+    const row=Number(document.getElementById('pay-member-select').value);
+    const m=allMembers.find(x=>x.row===row);
+    if(!m)return;
+    document.getElementById('pay-summary').innerHTML='<b>'+m.name+'</b> · '+m.pack+'<br>Paid: ₹'+m.amountPaid+' · Due: ₹'+m.dueAmount;
+    toggleRenewPack();
+  }
+
+  function toggleRenewPack(){
+    const isRen=document.getElementById('pay-is-renewal').checked;
+    document.getElementById('renew-pack-box').classList.toggle('hidden',!isRen);
+    if(isRen)onRenewPackChange();
+    else{
+      const row=Number(document.getElementById('pay-member-select').value);
+      const m=allMembers.find(x=>x.row===row);
+      document.getElementById('pay-amount').value=m?m.dueAmount:0;
+    }
+  }
+
+  function onRenewPackChange(){
+    const p=document.getElementById('pay-pack');
+    document.getElementById('pay-amount').value=p.options[p.selectedIndex].getAttribute('data-price');
+  }
+
+  async function submitPayment(){
+    const btn=document.getElementById('btn-submit-pay');
+    btn.disabled=true;btn.innerText="Recording...";
+    const p=document.getElementById('pay-pack');
+    const payload={
+      action:"record_payment",
+      row:Number(document.getElementById('pay-member-select').value),
+      isRenewal:document.getElementById('pay-is-renewal').checked,
+      pack:p.value,
+      days:Number(p.options[p.selectedIndex].getAttribute('data-days')),
+      amount:Number(document.getElementById('pay-amount').value||0),
+      method:document.getElementById('pay-method').value,
+      ref:document.getElementById('pay-ref').value.trim()
+    };
+    await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)});
+    btn.disabled=false;btn.innerText="Record Payment";
+    closeModal('modal-pay');
+    setTimeout(loadMembers,1200);
+  }
+
+  function openAddModal(){
+    document.getElementById('add-start').value=new Date().toISOString().split('T')[0];
+    calcAddEnd();
+    document.getElementById('modal-add').classList.remove('hidden');
+  }
+  function calcAddEnd(){
+    const s=document.getElementById('add-start').value;if(!s)return;
+    const p=document.getElementById('add-pack'),opt=p.options[p.selectedIndex];
+    const d=new Date(s);d.setDate(d.getDate()+Number(opt.getAttribute('data-days')));
+    document.getElementById('add-end').value=d.toISOString().split('T')[0];
+    document.getElementById('add-paid').value=opt.getAttribute('data-price');
+  }
+
+  async function uploadImg(file){
+    const fd=new FormData();fd.append("image",file);
+    const r=await fetch(IMGBB_URL,{method:"POST",body:fd});
+    const j=await r.json();
+    return j.success?j.data.url:"";
+  }
+
+  async function submitNewMember(){
+    const name=document.getElementById('add-name').value.trim(),mobile=document.getElementById('add-mobile').value.trim(),age=document.getElementById('add-age').value.trim();
+    if(!name||!mobile||!age){alert("Fill Name, Mobile, and Age!");return}
+    const btn=document.getElementById('btn-submit-add');btn.disabled=true;btn.innerText="Saving...";
+    let photoUrl="";
+    const fInput=document.getElementById('add-photo');
+    if(fInput.files.length>0)photoUrl=await uploadImg(fInput.files[0]);
+    const payload={
+      action:"manual_add",name:name,mobile:mobile,age:age,
+      gender:document.getElementById('add-gender').value,
+      experience:document.getElementById('add-exp').value,
+      pack:document.getElementById('add-pack').value,
+      customStart:document.getElementById('add-start').value,
+      customEnd:document.getElementById('add-end').value,
+      paymentMode:document.getElementById('add-mode').value,
+      amountPaid:Number(document.getElementById('add-paid').value||0),
+      photoUrl:photoUrl
+    };
+    await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)});
+    ['add-name','add-mobile','add-age','add-photo'].forEach(id=>document.getElementById(id).value="");
+    btn.disabled=false;btn.innerText="Save & Approve Member";
+    closeModal('modal-add');
+    setTimeout(loadMembers,1200);
+  }
+
+  function triggerLatePhoto(rowNum){
+    photoTargetRow=rowNum;
+    document.getElementById('hidden-photo-input').click();
+  }
+
+  async function handleLatePhotoUpload(){
+    const f=document.getElementById('hidden-photo-input').files[0];
+    if(!f||!photoTargetRow)return;
+    const url=await uploadImg(f);
+    if(url){
+      await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"update_photo",row:photoTargetRow,photoUrl:url})});
+      setTimeout(loadMembers,1200);
+    }
+    document.getElementById('hidden-photo-input').value="";
+  }
+
+  async function loadMembers(){
+    try{
+      const res=await fetch(SCRIPT_URL);
+      allMembers=(await res.json()).reverse();
+      updateDashboard();renderMembers();renderPending();
+    }catch(e){alert("Sync error: check Apps Script deployment.")}
   }
 </script>
 </body>
-</html>
+</html> 
+

@@ -5,23 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Demo Fitness Club - Membership</title>
   <style>
-    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; display: flex; justify-content: center; }
-    .card { background: #fff; max-width: 420px; width: 100%; padding: 25px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
-    h2 { margin-top: 0; color: #111; text-align: center; }
-    label { display: block; margin-top: 14px; font-weight: bold; font-size: 14px; color: #333; }
-    input, select { width: 100%; padding: 12px; margin-top: 6px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 15px; }
-    .pack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-    .pack-btn { border: 2px solid #ddd; padding: 12px; border-radius: 10px; text-align: center; cursor: pointer; font-weight: bold; background: #fafafa; }
-    .pack-btn.active { border-color: #16a34a; background: #dcfce7; color: #15803d; }
-    #qr-section { display: none; text-align: center; margin-top: 20px; padding: 15px; background: #f8fafc; border-radius: 12px; border: 1px dashed #94a3b8; }
-    #qr-section img { width: 200px; height: auto; margin: 10px auto; display: block; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-    .upi-badge { background: #e2e8f0; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; color: #0f172a; margin-top: 8px; display: inline-block; }
-    .upi-pay-btn { display: inline-block; margin-top: 10px; padding: 10px 18px; background: #16a34a; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 14px; }
-    .proof-box { text-align: left; margin-top: 15px; padding-top: 15px; border-top: 1px solid #e2e8f0; }
-    .or-divider { text-align: center; font-size: 12px; font-weight: bold; color: #64748b; margin: 10px 0; }
-    button.submit-btn { width: 100%; padding: 14px; background: #111; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; margin-top: 20px; cursor: pointer; }
-    button.submit-btn:disabled { background: #94a3b8; cursor: not-allowed; }
-    .hidden { display: none; }
+    body{font-family:Arial,sans-serif;background:#f4f6f9;margin:0;padding:20px;display:flex;justify-content:center}
+    .card{background:#fff;max-width:420px;width:100%;padding:25px;border-radius:16px;box-shadow:0 4px 15px rgba(0,0,0,0.08)}
+    h2{margin-top:0;color:#111;text-align:center}
+    label{display:block;margin-top:14px;font-weight:bold;font-size:14px;color:#333}
+    input,select{width:100%;padding:12px;margin-top:6px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:15px}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .pack-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+    .pack-btn{border:2px solid #ddd;padding:12px;border-radius:10px;text-align:center;cursor:pointer;font-weight:bold;background:#fafafa}
+    .pack-btn.active{border-color:#16a34a;background:#dcfce7;color:#15803d}
+    #qr-section{display:none;text-align:center;margin-top:20px;padding:15px;background:#f8fafc;border-radius:12px;border:1px dashed #94a3b8}
+    #qr-section img{width:200px;height:auto;margin:10px auto;display:block;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+    .upi-badge{background:#e2e8f0;padding:8px 12px;border-radius:8px;font-size:13px;font-weight:bold;color:#0f172a;margin-top:8px;display:inline-block}
+    .upi-pay-btn{display:inline-block;margin-top:10px;padding:10px 18px;background:#16a34a;color:#fff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:14px}
+    .proof-box{text-align:left;margin-top:15px;padding-top:15px;border-top:1px solid #e2e8f0}
+    .or-divider{text-align:center;font-size:12px;font-weight:bold;color:#64748b;margin:10px 0}
+    button.submit-btn{width:100%;padding:14px;background:#111;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:bold;margin-top:20px;cursor:pointer}
+    button.submit-btn:disabled{background:#94a3b8;cursor:not-allowed}
+    .hidden{display:none}
   </style>
 </head>
 <body>
@@ -30,7 +31,7 @@
   <!-- STEP 1: DETAILS -->
   <div id="step1">
     <h2>💪 Demo Fitness Club</h2>
-    <p style="text-align:center; color:#666; font-size:14px;">Register below to get started</p>
+    <p style="text-align:center;color:#666;font-size:14px">Register below to get started</p>
     
     <label>Full Name</label>
     <input type="text" id="name" placeholder="Enter your name" required>
@@ -38,14 +39,29 @@
     <label>Mobile Number (WhatsApp)</label>
     <input type="tel" id="mobile" placeholder="e.g. 9876543210" required>
     
-    <label>Age</label>
-    <input type="number" id="age" placeholder="e.g. 24" required>
+    <div class="row2">
+      <div>
+        <label>Age</label>
+        <input type="number" id="age" placeholder="e.g. 24" required>
+      </div>
+      <div>
+        <label>Gender</label>
+        <select id="gender">
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
     
     <label>Experience Level</label>
     <select id="experience">
       <option value="New to Gym">New to Gym</option>
       <option value="Experienced">Experienced</option>
     </select>
+
+    <label>Your Photo (Optional)</label>
+    <input type="file" id="member-photo" accept="image/*">
     
     <button class="submit-btn" onclick="goToStep2()">Next →</button>
   </div>
@@ -53,7 +69,7 @@
   <!-- STEP 2: 4 PACKS & QR -->
   <div id="step2" class="hidden">
     <h2 id="welcome-msg">Welcome! 🎉</h2>
-    <p style="text-align:center; color:#555; font-size:14px;">Choose your membership pack:</p>
+    <p style="text-align:center;color:#555;font-size:14px">Choose your membership pack:</p>
     
     <div class="pack-grid">
       <div class="pack-btn" onclick="selectPack(this, 'Monthly - ₹500', 500)">Monthly<br>₹500</div>
@@ -63,20 +79,20 @@
     </div>
 
     <div id="qr-section">
-      <div style="font-weight:bold; font-size:16px; color:#111;" id="pay-title">Scan & Pay ₹500</div>
+      <div style="font-weight:bold;font-size:16px;color:#111" id="pay-title">Scan & Pay ₹500</div>
       <img src="WhatsApp Image 2026-12-22 at 7.15.29 PM.jpeg" alt="UPI QR Code">
-      <div style="font-size:12px; color:#666;">Scan with GPay, PhonePe, or Paytm</div>
+      <div style="font-size:12px;color:#666">Scan with GPay, PhonePe, or Paytm</div>
       <div class="upi-badge">UPI ID: anujmahato2007@okhdfcbank</div>
       <br>
       <a id="upi-app-btn" class="upi-pay-btn" href="#">Tap to Pay via UPI App →</a>
 
       <div class="proof-box">
-        <label style="margin-top:0;">Enter 12-Digit UPI Ref / UTR No.</label>
+        <label style="margin-top:0">Enter 12-Digit UPI Ref / UTR No.</label>
         <input type="text" id="utr" maxlength="12" placeholder="e.g. 412345678901" oninput="checkProof()">
         
         <div class="or-divider">— OR —</div>
         
-        <label style="margin-top:0;">Upload Payment Screenshot</label>
+        <label style="margin-top:0">Upload Payment Screenshot</label>
         <input type="file" id="screenshot" accept="image/*" onchange="checkProof()">
       </div>
     </div>
@@ -85,9 +101,9 @@
   </div>
 
   <!-- STEP 3: SUCCESS -->
-  <div id="step3" class="hidden" style="text-align:center; padding: 20px 0;">
+  <div id="step3" class="hidden" style="text-align:center;padding:20px 0">
     <h2>✅ Registration Complete!</h2>
-    <p style="color:#555;">Your payment proof has been verified and your membership dates are recorded.</p>
+    <p style="color:#555">Your payment proof has been submitted and your membership dates are recorded.</p>
   </div>
 </div>
 
@@ -126,13 +142,16 @@
     const utr = document.getElementById('utr').value.replace(/\D/g, '');
     document.getElementById('utr').value = utr;
     const hasFile = document.getElementById('screenshot').files.length > 0;
-    const btn = document.getElementById('submit-btn');
+    document.getElementById('submit-btn').disabled = !(selectedPack && (utr.length === 12 || hasFile));
+  }
 
-    if (selectedPack && (utr.length === 12 || hasFile)) {
-      btn.disabled = false;
-    } else {
-      btn.disabled = true;
-    }
+  async function uploadToImgBB(file) {
+    const formData = new FormData();
+    formData.append("image", file);
+    const res = await fetch(IMGBB_UPLOAD_URL, { method: "POST", body: formData });
+    const data = await res.json();
+    if (data.success) return data.data.url;
+    throw new Error("Image upload failed");
   }
 
   async function submitForm() {
@@ -140,33 +159,30 @@
     btn.disabled = true;
     btn.innerText = "Saving Registration...";
 
-    const fileInput = document.getElementById('screenshot');
+    const photoInput = document.getElementById('member-photo');
+    const receiptInput = document.getElementById('screenshot');
+
     const payload = {
       name: document.getElementById('name').value.trim(),
       mobile: document.getElementById('mobile').value.trim(),
       age: document.getElementById('age').value.trim(),
+      gender: document.getElementById('gender').value,
       experience: document.getElementById('experience').value,
       pack: selectedPack,
       utr: document.getElementById('utr').value.trim(),
+      photoUrl: "",
       screenshotUrl: ""
     };
 
     try {
-      if (fileInput.files.length > 0) {
-        btn.innerText = "Uploading Screenshot...";
-        const formData = new FormData();
-        formData.append("image", fileInput.files[0]);
+      if (photoInput.files.length > 0) {
+        btn.innerText = "Uploading Photo...";
+        payload.photoUrl = await uploadToImgBB(photoInput.files[0]);
+      }
 
-        const imgRes = await fetch(IMGBB_UPLOAD_URL, {
-          method: "POST",
-          body: formData
-        });
-        const imgData = await imgRes.json();
-        if (imgData.success) {
-          payload.screenshotUrl = imgData.data.url;
-        } else {
-          throw new Error("ImgBB error: " + (imgData.error ? imgData.error.message : "Failed"));
-        }
+      if (receiptInput.files.length > 0) {
+        btn.innerText = "Uploading Receipt...";
+        payload.screenshotUrl = await uploadToImgBB(receiptInput.files[0]);
       }
 
       btn.innerText = "Recording Dates...";
@@ -180,7 +196,7 @@
       document.getElementById('step2').classList.add('hidden');
       document.getElementById('step3').classList.remove('hidden');
     } catch (err) {
-      alert("Error: " + err.message);
+      alert("Upload error: Please check your internet or try again.");
       btn.disabled = false;
       btn.innerText = "Complete Registration";
     }

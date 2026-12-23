@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -22,7 +22,7 @@
     .bar-upi{background:#3b82f6;height:100%}
     .bar-cash{background:#bef264;height:100%}
     .split-row{display:flex;justify-content:space-between;font-size:13px;color:#e4e4e7}
-    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
     .mini-card{background:#fff;padding:14px 10px;border-radius:16px;border:1px solid #f3f4f6;box-shadow:0 2px 6px rgba(0,0,0,0.03)}
     .mini-num{font-size:20px;font-weight:bold;margin-bottom:4px}
     .mini-lbl{font-size:12px;color:#6b7280}
@@ -103,10 +103,14 @@
       <div class="mini-card"><div class="mini-num" style="color:#7c3aed" id="cnt-due">0</div><div class="mini-lbl">Due paid</div></div>
     </div>
 
-    <div class="grid3" style="margin-top:18px">
+    <div class="grid3" style="margin-top:16px">
       <div class="quick-card" onclick="openAddModal()"><div class="quick-icon">➕</div>Add member</div>
       <div class="quick-card" onclick="openPayModal(null)"><div class="quick-icon">₹</div>Record payment</div>
       <div class="quick-card" onclick="openQrModal()"><div class="quick-icon">📱</div>Show QR</div>
+    </div>
+
+    <div class="grid3">
+      <div class="quick-card" onclick="switchNav('rejected')" style="border-color:#fecaca;background:#fef2f2"><div class="quick-icon" style="background:#fee2e2">🚫</div>Rejected (<span id="dash-rem-cnt">0</span>)</div>
     </div>
   </div>
 
@@ -136,6 +140,14 @@
     <div id="history-list"></div>
   </div>
 
+  <div id="view-rejected" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h2 style="margin:0;font-size:20px;color:#b91c1c">🚫 Rejected / Scam Log</h2>
+      <button class="icon-btn" onclick="switchNav('dashboard')">← Back</button>
+    </div>
+    <div id="rejected-list"></div>
+  </div>
+
   <div class="bottom-nav">
     <button class="nav-item active" id="nav-dashboard" onclick="switchNav('dashboard')"><span>🏠</span>Dashboard</button>
     <button class="nav-item" id="nav-members" onclick="switchNav('members')"><span>👥</span>Members</button>
@@ -143,7 +155,6 @@
     <button class="nav-item" id="nav-history" onclick="switchNav('history')"><span>💳</span>History</button>
   </div>
 </div>
-
 <div id="modal-pay" class="modal-bg hidden">
   <div class="modal-box">
     <div style="display:flex;justify-content:space-between;align-items:center">
@@ -160,10 +171,10 @@
     <div id="renew-pack-box">
       <label>Select Renewal Plan</label>
       <select id="pay-pack" onchange="onRenewPackChange()">
-        <option value="Monthly - ₹500" data-days="30" data-price="500">Monthly - ₹500 (30 days)</option>
-        <option value="Quarterly - ₹1,400" data-days="90" data-price="1400">Quarterly - ₹1,400 (90 days)</option>
-        <option value="6-Monthly - ₹2,500" data-days="180" data-price="2500">6-Monthly - ₹2,500 (180 days)</option>
-        <option value="Yearly - ₹4,500" data-days="365" data-price="4500">Yearly - ₹4,500 (365 days)</option>
+        <option value="Monthly - ₹500" data-months="1" data-price="500">Monthly - ₹500 (1 month)</option>
+        <option value="Quarterly - ₹1,400" data-months="3" data-price="1400">Quarterly - ₹1,400 (3 months)</option>
+        <option value="6-Monthly - ₹2,500" data-months="6" data-price="2500">6-Monthly - ₹2,500 (6 months)</option>
+        <option value="Yearly - ₹4,500" data-months="12" data-price="4500">Yearly - ₹4,500 (12 months)</option>
       </select>
     </div>
     <label>Amount Received (₹)</label>
@@ -192,10 +203,10 @@
     <select id="add-exp"><option value="New to Gym">New to Gym</option><option value="Experienced">Experienced</option></select>
     <label>Membership Pack</label>
     <select id="add-pack" onchange="calcAddEnd()">
-      <option value="Monthly - ₹500" data-days="30" data-price="500">Monthly - ₹500</option>
-      <option value="Quarterly - ₹1,400" data-days="90" data-price="1400">Quarterly - ₹1,400</option>
-      <option value="6-Monthly - ₹2,500" data-days="180" data-price="2500">6-Monthly - ₹2,500</option>
-      <option value="Yearly - ₹4,500" data-days="365" data-price="4500">Yearly - ₹4,500</option>
+      <option value="Monthly - ₹500" data-months="1" data-price="500">Monthly - ₹500</option>
+      <option value="Quarterly - ₹1,400" data-months="3" data-price="1400">Quarterly - ₹1,400</option>
+      <option value="6-Monthly - ₹2,500" data-months="6" data-price="2500">6-Monthly - ₹2,500</option>
+      <option value="Yearly - ₹4,500" data-months="12" data-price="4500">Yearly - ₹4,500</option>
     </select>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <div><label>Start Date</label><input type="date" id="add-start" onchange="calcAddEnd()"></div>
@@ -225,7 +236,7 @@
 <input type="file" id="hidden-photo-input" accept="image/*" class="hidden" onchange="handleLatePhotoUpload()">
 <script>
   const OWNER_PIN="1234",SCRIPT_URL=atob("aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6aDJDRFlnV0Q3R3NfRTdTSGRFYnVncHpwclpyS3I4WE9NNW1qakJ2NG9ZZEhjQTFmS3ItU3dWTG5WRmNvMkd4VVkvZXhlYw=="),IMGBB_URL=atob("aHR0cHM6Ly9hcGkuaW1nYmIuY29tLzEvdXBsb2FkP2tleT0zNDllMDdiOWZhOTM1ZGJjZjNhZTg5ZjVjMWYyOGQwYQ=="),WA_BASE=atob("aHR0cHM6Ly93YS5tZS85MQ==");
-  let allMembers=[],allPayments=[],curPeriod="today",curFilter="all",photoTargetRow=null;
+  let allMembers=[],allPayments=[],allRemoved=[],curPeriod="today",curFilter="all",photoTargetRow=null;
 
   function unlock(){
     if(document.getElementById('pin-input').value===OWNER_PIN){
@@ -236,11 +247,13 @@
   }
 
   function switchNav(tab){
-    ['dashboard','members','pending','history'].forEach(t=>{
+    ['dashboard','members','pending','history','rejected'].forEach(t=>{
       document.getElementById('view-'+t).classList.toggle('hidden',t!==tab);
-      document.getElementById('nav-'+t).classList.toggle('active',t===tab);
+      const navEl=document.getElementById('nav-'+t);
+      if(navEl)navEl.classList.toggle('active',t===tab);
     });
     if(tab==='history')renderHistory();
+    if(tab==='rejected')renderRejected();
   }
 
   function closeModal(id){document.getElementById(id).classList.add('hidden')}
@@ -251,6 +264,17 @@
     const clean=String(str).split(',')[0].trim();
     const d=new Date(clean);
     return isNaN(d.getTime())?null:d;
+  }
+
+  function calcExpiryClient(startStr,months){
+    const parts=startStr.split('-');
+    const d=new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]));
+    const origDay=d.getDate();
+    d.setMonth(d.getMonth()+Number(months));
+    if(d.getDate()!==origDay)d.setDate(0);
+    d.setDate(d.getDate()-1);
+    const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');
+    return y+"-"+m+"-"+day;
   }
 
   function setPeriod(p,el){
@@ -297,6 +321,7 @@
     document.getElementById('cnt-adm').innerText=adm;
     document.getElementById('cnt-ren').innerText=ren;
     document.getElementById('cnt-due').innerText=duePaid;
+    document.getElementById('dash-rem-cnt').innerText=allRemoved.length;
   }
 
   function renderHistory(){
@@ -312,6 +337,14 @@
     });
   }
 
+  function renderRejected(){
+    const box=document.getElementById('rejected-list');
+    box.innerHTML="";
+    if(!allRemoved.length){box.innerHTML='<p style="text-align:center;color:#6b7280;padding:20px">No rejected applications.</p>';return}
+    allRemoved.forEach(r=>{
+      box.innerHTML+='<div class="m-row" style="border-left:4px solid #ef4444"><div class="m-head"><div><div style="font-weight:bold;font-size:15px">'+r.name+' <span style="font-size:11px;color:#6b7280;font-weight:normal">('+r.gender+', '+r.age+'y)</span></div><div style="font-size:12px;color:#6b7280">'+r.pack+' · Mob: '+r.mobile+'</div><div style="font-size:11px;color:#9ca3af">UTR: '+r.utr+' · Removed: '+r.date+'</div></div><span class="status-tag tag-due">Rejected</span></div>'+(r.screenshot&&r.screenshot.startsWith("http")?'<div class="m-btns"><a class="sm-btn" style="background:#fee2e2;color:#b91c1c" href="'+r.screenshot+'" target="_blank">🖼️ View Fake/Old Proof</a></div>':'')+'</div>';
+    });
+  }
   function setFilter(f){
     curFilter=f;
     ['all','active','unpaid','soon'].forEach(x=>document.getElementById('f-'+x).classList.toggle('active',x===f));
@@ -324,6 +357,7 @@
     const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
     return Math.ceil((e-today)/86400000);
   }
+
   function renderMembers(){
     const q=document.getElementById('search-box').value.toLowerCase();
     const approved=allMembers.filter(m=>m.status==="Approved");
@@ -373,7 +407,7 @@
   }
 
   async function approveOrDelete(action,row,name){
-    if(!confirm((action==="approve"?"Approve ":"Move to Removed sheet: ")+name+"?"))return;
+    if(!confirm((action==="approve"?"Approve ":"Move to Rejected log: ")+name+"?"))return;
     await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:action,row:row})});
     setTimeout(loadMembers,1200);
   }
@@ -421,7 +455,7 @@
       row:Number(document.getElementById('pay-member-select').value),
       isRenewal:document.getElementById('pay-is-renewal').checked,
       pack:p.value,
-      days:Number(p.options[p.selectedIndex].getAttribute('data-days')),
+      months:Number(p.options[p.selectedIndex].getAttribute('data-months')),
       amount:Number(document.getElementById('pay-amount').value||0),
       method:document.getElementById('pay-method').value,
       ref:document.getElementById('pay-ref').value.trim()
@@ -441,8 +475,7 @@
   function calcAddEnd(){
     const s=document.getElementById('add-start').value;if(!s)return;
     const p=document.getElementById('add-pack'),opt=p.options[p.selectedIndex];
-    const d=new Date(s);d.setDate(d.getDate()+Number(opt.getAttribute('data-days')));
-    document.getElementById('add-end').value=d.toISOString().split('T')[0];
+    document.getElementById('add-end').value=calcExpiryClient(s,opt.getAttribute('data-months'));
     document.getElementById('add-paid').value=opt.getAttribute('data-price');
   }
 
@@ -498,11 +531,16 @@
     try{
       const res=await fetch(SCRIPT_URL);
       const data=await res.json();
-      if(Array.isArray(data)){allMembers=data.reverse();allPayments=[];}
-      else{allMembers=(data.members||[]).reverse();allPayments=(data.payments||[]).reverse();}
-      updateDashboard();renderMembers();renderPending();renderHistory();
+      if(Array.isArray(data)){allMembers=data.reverse();allPayments=[];allRemoved=[];}
+      else{
+        allMembers=(data.members||[]).reverse();
+        allPayments=(data.payments||[]).reverse();
+        allRemoved=(data.removed||[]).reverse();
+      }
+      updateDashboard();renderMembers();renderPending();renderHistory();renderRejected();
     }catch(e){alert("Sync error: check Apps Script deployment.")}
   }
 </script>
 </body>
 </html>
+

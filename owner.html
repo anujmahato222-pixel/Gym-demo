@@ -15,17 +15,19 @@
     .stat-num { font-size: 22px; font-weight: bold; color: #38bdf8; }
     .stat-label { font-size: 12px; color: #94a3b8; margin-top: 4px; }
     .search-box { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #fff; box-sizing: border-box; font-size: 15px; margin-bottom: 16px; }
-    .member-card { background: #1e293b; padding: 16px; border-radius: 12px; margin-bottom: 12px; border-left: 4px solid #22c55e; }
-    .member-card.warning { border-left-color: #f59e0b; }
+    .member-card { background: #1e293b; padding: 16px; border-radius: 12px; margin-bottom: 12px; border-left: 4px solid #f59e0b; }
+    .member-card.approved { border-left-color: #22c55e; }
     .member-top { display: flex; justify-content: space-between; align-items: center; }
     .member-name { font-size: 17px; font-weight: bold; }
-    .badge { font-size: 11px; padding: 4px 8px; border-radius: 6px; font-weight: bold; background: #14532d; color: #4ade80; }
-    .badge.warn { background: #78350f; color: #fbbf24; }
+    .badge { font-size: 11px; padding: 4px 8px; border-radius: 6px; font-weight: bold; background: #78350f; color: #fbbf24; }
+    .badge.ok { background: #14532d; color: #4ade80; }
     .details { font-size: 13px; color: #cbd5e1; margin-top: 8px; line-height: 1.6; }
-    .actions { display: flex; gap: 8px; margin-top: 12px; }
-    .btn { flex: 1; text-align: center; padding: 9px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: bold; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .btn { text-align: center; padding: 9px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: bold; border: none; cursor: pointer; }
     .btn-wa { background: #16a34a; color: #fff; }
     .btn-proof { background: #3b82f6; color: #fff; }
+    .btn-approve { background: #10b981; color: #052e16; }
+    .btn-remove { background: #ef4444; color: #fff; }
     .btn-disabled { background: #334155; color: #64748b; pointer-events: none; }
     #pin-screen { max-width: 340px; margin: 80px auto; background: #1e293b; padding: 25px; border-radius: 16px; text-align: center; }
     #pin-input { width: 100%; padding: 12px; font-size: 20px; text-align: center; letter-spacing: 6px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; box-sizing: border-box; margin: 15px 0; }
@@ -56,12 +58,12 @@
       <div class="stat-label">Total Members</div>
     </div>
     <div class="stat-card">
-      <div class="stat-num" id="paid-count" style="color:#4ade80;">0</div>
-      <div class="stat-label">Proof Verified</div>
+      <div class="stat-num" id="approved-count" style="color:#4ade80;">0</div>
+      <div class="stat-label">Approved</div>
     </div>
     <div class="stat-card">
       <div class="stat-num" id="pending-count" style="color:#fbbf24;">0</div>
-      <div class="stat-label">No Proof</div>
+      <div class="stat-label">Pending Check</div>
     </div>
   </div>
 
@@ -75,15 +77,6 @@
   const SCRIPT_URL = atob("aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6aDJDRFlnV0Q3R3NfRTdTSGRFYnVncHpwclpyS3I4WE9NNW1qakJ2NG9ZZEhjQTFmS3ItU3dWTG5WRmNvMkd4VVkvZXhlYw==");
   const WA_BASE = atob("aHR0cHM6Ly93YS5tZS85MQ==");
   let allMembers = [];
-
-  function cleanDate(dateStr) {
-    if (!dateStr) return "";
-    const d = new Date(dateStr);
-    if (!isNaN(d.getTime())) {
-      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-    }
-    return String(dateStr).split(" 00:")[0];
-  }
 
   function unlock() {
     if (document.getElementById('pin-input').value === OWNER_PIN) {
@@ -110,12 +103,31 @@
 
   function updateStats() {
     document.getElementById('total-count').innerText = allMembers.length;
-    let paid = 0;
-    allMembers.forEach(m => {
-      if ((m.utr && m.utr !== "Not entered") || (m.screenshot && m.screenshot.startsWith("http"))) paid++;
-    });
-    document.getElementById('paid-count').innerText = paid;
-    document.getElementById('pending-count').innerText = allMembers.length - paid;
+    const approved = allMembers.filter(m => m.status === "Approved").length;
+    document.getElementById('approved-count').innerText = approved;
+    document.getElementById('pending-count').innerText = allMembers.length - approved;
+  }
+
+  async function handleAction(action, rowNum, memberName) {
+    const confirmMsg = action === "approve" 
+      ? `Approve payment and activate membership for ${memberName}?`
+      : `Remove ${memberName}'s application permanently?`;
+    if (!confirm(confirmMsg)) return;
+
+    document.getElementById('member-list').innerHTML = "<p style='text-align:center; color:#38bdf8;'>Updating Google Sheet...</p>";
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ action: action, row: rowNum })
+      });
+      setTimeout(loadMembers, 1200);
+    } catch (e) {
+      alert("Error updating status. Please try again.");
+      loadMembers();
+    }
   }
 
   function renderList() {
@@ -131,32 +143,31 @@
 
     filtered.forEach(m => {
       const hasScreenshot = m.screenshot && m.screenshot.startsWith("http");
-      const hasUtr = m.utr && m.utr !== "Not entered";
-      const isVerified = hasScreenshot || hasUtr;
-
-      const sDate = cleanDate(m.startDate);
-      const eDate = cleanDate(m.endDate);
+      const isApproved = m.status === "Approved";
 
       const cleanMobile = m.mobile.replace(/\D/g, '').slice(-10);
-      const waMsg = encodeURIComponent(`Hi ${m.name}, your membership (${m.pack}) at Demo Fitness Club expires on ${eDate}. Please renew to continue!`);
+      const waMsg = encodeURIComponent(`Hi ${m.name}, your membership (${m.pack}) at Demo Fitness Club expires on ${m.endDate}. Please renew to continue!`);
       const waLink = `${WA_BASE}${cleanMobile}?text=${waMsg}`;
 
       list.innerHTML += `
-        <div class="member-card ${isVerified ? '' : 'warning'}">
+        <div class="member-card ${isApproved ? 'approved' : ''}">
           <div class="member-top">
             <div class="member-name">${m.name} <span style="font-size:13px; color:#94a3b8; font-weight:normal;">(${m.age} yrs · ${m.experience})</span></div>
-            <span class="badge ${isVerified ? '' : 'warn'}">${isVerified ? 'Proof Submitted' : 'Check Payment'}</span>
+            <span class="badge ${isApproved ? 'ok' : ''}">${isApproved ? '✅ Approved' : '⏳ Pending'}</span>
           </div>
           <div class="details">
             📦 <b>Pack:</b> ${m.pack}<br>
-            📅 <b>Valid:</b> ${sDate} → <b>${eDate}</b><br>
+            📅 <b>Valid:</b> ${m.startDate} → <b>${m.endDate}</b><br>
             📱 <b>Mobile:</b> ${m.mobile} · 🧾 <b>UTR:</b> ${m.utr}
           </div>
           <div class="actions">
-            <a class="btn btn-wa" href="${waLink}" target="_blank">💬 WhatsApp Reminder</a>
             ${hasScreenshot 
               ? `<a class="btn btn-proof" href="${m.screenshot}" target="_blank">🖼️ View Receipt</a>` 
               : `<span class="btn btn-disabled">No Screenshot</span>`}
+            ${isApproved 
+              ? `<a class="btn btn-wa" href="${waLink}" target="_blank">💬 WhatsApp Reminder</a>`
+              : `<button class="btn btn-approve" onclick="handleAction('approve', ${m.row}, '${m.name.replace(/'/g, "\\'")}')">✅ Approve</button>`}
+            <button class="btn btn-remove" style="grid-column: span 2;" onclick="handleAction('delete', ${m.row}, '${m.name.replace(/'/g, "\\'")}')">🗑️ Remove Application</button>
           </div>
         </div>
       `;

@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Demo Fitness Club - Membership</title>
-  <script src="https://cloudflare.com"></script>
   <style>
     body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; display: flex; justify-content: center; }
     .card { background: #fff; max-width: 420px; width: 100%; padding: 25px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
@@ -15,8 +14,9 @@
     .pack-btn { border: 2px solid #ddd; padding: 12px; border-radius: 10px; text-align: center; cursor: pointer; font-weight: bold; background: #fafafa; }
     .pack-btn.active { border-color: #16a34a; background: #dcfce7; color: #15803d; }
     #qr-section { display: none; text-align: center; margin-top: 20px; padding: 15px; background: #f8fafc; border-radius: 12px; border: 1px dashed #94a3b8; }
-    #qrcode { display: flex; justify-content: center; margin: 12px auto; padding: 10px; background: #fff; width: fit-content; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    #qr-section img { width: 200px; height: auto; margin: 10px auto; display: block; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
     .upi-badge { background: #e2e8f0; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; color: #0f172a; margin-top: 8px; display: inline-block; }
+    .upi-pay-btn { display: inline-block; margin-top: 10px; padding: 10px 18px; background: #16a34a; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 14px; }
     .proof-box { text-align: left; margin-top: 15px; padding-top: 15px; border-top: 1px solid #e2e8f0; }
     .or-divider { text-align: center; font-size: 12px; font-weight: bold; color: #64748b; margin: 10px 0; }
     button.submit-btn { width: 100%; padding: 14px; background: #111; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; margin-top: 20px; cursor: pointer; }
@@ -64,9 +64,11 @@
 
     <div id="qr-section">
       <div style="font-weight:bold; font-size:16px; color:#111;" id="pay-title">Scan & Pay ₹500</div>
-      <div id="qrcode"></div>
+      <img src="WhatsApp Image 2026-12-22 at 7.15.29 PM.jpeg" alt="UPI QR Code">
       <div style="font-size:12px; color:#666;">Scan with GPay, PhonePe, or Paytm</div>
       <div class="upi-badge">UPI ID: anujmahato2007@okhdfcbank</div>
+      <br>
+      <a id="upi-app-btn" class="upi-pay-btn" href="#">Tap to Pay via UPI App →</a>
 
       <div class="proof-box">
         <label style="margin-top:0;">Enter 12-Digit UPI Ref / UTR No.</label>
@@ -90,7 +92,7 @@
 </div>
 
 <script>
-  const SCRIPT_URL = "https://google.com";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzh2CDYgWD7Gs_E7SHdEbugpzprZrKr8XOM5mjjBv4oYdHcA1fKr-SwVLnVFco2GxUY/exec";
   const GYM_UPI_ID = "anujmahato2007@okhdfcbank";
   const GYM_NAME = "Demo Fitness Club";
 
@@ -113,15 +115,7 @@
     selectedPack = packName;
 
     const upiLink = "upi://pay?pa=" + GYM_UPI_ID + "&pn=" + encodeURIComponent(GYM_NAME) + "&am=" + amount + "&cu=INR";
-    
-    const qrContainer = document.getElementById('qrcode');
-    qrContainer.innerHTML = "";
-    new QRCode(qrContainer, {
-      text: upiLink,
-      width: 180,
-      height: 180
-    });
-
+    document.getElementById('upi-app-btn').href = upiLink;
     document.getElementById('pay-title').innerText = "Scan & Pay ₹" + amount;
     document.getElementById('qr-section').style.display = "block";
     checkProof();

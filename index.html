@@ -9,7 +9,8 @@
     .card{background:#fff;max-width:420px;width:100%;padding:25px;border-radius:16px;box-shadow:0 4px 15px rgba(0,0,0,0.08)}
     h2{margin-top:0;color:#111;text-align:center}
     label{display:block;margin-top:14px;font-weight:bold;font-size:14px;color:#333}
-    input,select{width:100%;padding:12px;margin-top:6px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:15px}
+    input,select,textarea{width:100%;padding:12px;margin-top:6px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:15px;font-family:Arial,sans-serif}
+    textarea{resize:vertical;min-height:70px}
     .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     .pack-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
     .pack-btn{border:2px solid #ddd;padding:12px;border-radius:10px;text-align:center;cursor:pointer;font-weight:bold;background:#fafafa}
@@ -60,12 +61,14 @@
       <option value="Experienced">Experienced</option>
     </select>
 
+    <label>Full Address</label>
+    <textarea id="address" placeholder="Enter your house/street, area, and landmark..." required></textarea>
+
     <label>Your Photo (Optional)</label>
     <input type="file" id="member-photo" accept="image/*">
     
     <button class="submit-btn" onclick="goToStep2()">Next →</button>
   </div>
-
   <!-- STEP 2: 4 PACKS & QR -->
   <div id="step2" class="hidden">
     <h2 id="welcome-msg">Welcome! 🎉</h2>
@@ -119,7 +122,8 @@
     const name = document.getElementById('name').value.trim();
     const mobile = document.getElementById('mobile').value.trim();
     const age = document.getElementById('age').value.trim();
-    if (!name || !mobile || !age) { alert("Please fill all details!"); return; }
+    const address = document.getElementById('address').value.trim();
+    if (!name || !mobile || !age || !address) { alert("Please fill all details including your Address!"); return; }
     
     document.getElementById('welcome-msg').innerText = "Welcome, " + name + "! 💪";
     document.getElementById('step1').classList.add('hidden');
@@ -168,6 +172,7 @@
       age: document.getElementById('age').value.trim(),
       gender: document.getElementById('gender').value,
       experience: document.getElementById('experience').value,
+      address: document.getElementById('address').value.trim(),
       pack: selectedPack,
       utr: document.getElementById('utr').value.trim(),
       photoUrl: "",

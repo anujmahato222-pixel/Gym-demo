@@ -1,4 +1,4 @@
-  <!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -130,7 +130,7 @@
   </div>
 
   <div id="view-pending" class="hidden">
-    <h2 style="margin:0 0 12px;font-size:20px">⏳ Pending QR Approvals</h2>
+    <h2 style="margin:0 0 12px;font-size:20px">⏳ Pending Approvals</h2>
     <div id="pending-list"></div>
   </div>
 
@@ -236,6 +236,7 @@
 <input type="file" id="hidden-photo-input" accept="image/*" class="hidden" onchange="handleLatePhotoUpload()">
 <script>
   const OWNER_PIN="1234",SCRIPT_URL=atob("aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6aDJDRFlnV0Q3R3NfRTdTSGRFYnVncHpwclpyS3I4WE9NNW1qakJ2NG9ZZEhjQTFmS3ItU3dWTG5WRmNvMkd4VVkvZXhlYw=="),IMGBB_URL=atob("aHR0cHM6Ly9hcGkuaW1nYmIuY29tLzEvdXBsb2FkP2tleT0zNDllMDdiOWZhOTM1ZGJjZjNhZTg5ZjVjMWYyOGQwYQ=="),WA_BASE=atob("aHR0cHM6Ly93YS5tZS85MQ==");
+  const RENEW_LINK="https://github.io",UPI_ID="anujmahato2007@okhdfcbank";
   let allMembers=[],allPayments=[],allRemoved=[],curPeriod="today",curFilter="all",photoTargetRow=null;
 
   function unlock(){
@@ -277,13 +278,26 @@
     return y+"-"+m+"-"+day;
   }
 
+  function buildWelcomeLink(mob,name,pack,startD,endD,paid,mode,isRen){
+    const cleanMob=String(mob||"").replace(/\D/g,'').slice(-10);
+    const title=isRen?"✅ *Membership Renewed - Demo Fitness Club!*":"💪 *Welcome to Demo Fitness Club, "+name+"!*";
+    const msg=title+"\n\nHi *"+name+"*, your membership is now *ACTIVE*!\n📋 *Plan:* "+pack+"\n📅 *Start Date:* "+startD+"\n⏳ *Valid Till:* "+endD+(paid>0?"\n💰 *Paid:* ₹"+paid+" ("+mode+")":"")+"\n\nLet's crush your fitness goals! 🔥";
+    return WA_BASE+cleanMob+"?text="+encodeURIComponent(msg);
+  }
+
+  function buildRemindLink(m,dLeft){
+    const cleanMob=String(m.mobile||"").replace(/\D/g,'').slice(-10);
+    const statusLine=dLeft<0?("Hi *"+m.name+"*, your *"+m.pack+"* at Demo Fitness Club *expired on "+m.endDate+"*."):("Hi *"+m.name+"*, your *"+m.pack+"* at Demo Fitness Club expires on *"+m.endDate+"* ("+dLeft+" days left).");
+    const msg="🔔 *Membership Renewal Reminder - Demo Fitness Club*\n\n"+statusLine+"\n\n💳 *Renewal Plans:*\n• Monthly: ₹500\n• Quarterly: ₹1,400\n• 6-Monthly: ₹2,500\n• Yearly: ₹4,500\n\n📲 *Pay via UPI ID:* "+UPI_ID+"\n🖼️ *Scan QR & Submit Receipt:* "+RENEW_LINK;
+    return WA_BASE+cleanMob+"?text="+encodeURIComponent(msg);
+  }
+
   function setPeriod(p,el){
     curPeriod=p;
     document.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('active'));
     el.classList.add('active');
     updateDashboard();
   }
-
   function updateDashboard(){
     const now=new Date(),todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());
     const labels={today:"Today",week:"This week",month:"This month",last:"Last month"};
@@ -345,6 +359,7 @@
       box.innerHTML+='<div class="m-row" style="border-left:4px solid #ef4444"><div class="m-head"><div><div style="font-weight:bold;font-size:15px">'+r.name+' <span style="font-size:11px;color:#6b7280;font-weight:normal">('+r.gender+', '+r.age+'y)</span></div><div style="font-size:12px;color:#6b7280">'+r.pack+' · Mob: '+r.mobile+'</div><div style="font-size:11px;color:#9ca3af">UTR: '+r.utr+' · Removed: '+r.date+'</div></div><span class="status-tag tag-due">Rejected</span></div>'+(r.screenshot&&r.screenshot.startsWith("http")?'<div class="m-btns"><a class="sm-btn" style="background:#fee2e2;color:#b91c1c" href="'+r.screenshot+'" target="_blank">🖼️ View Fake/Old Proof</a></div>':'')+'</div>';
     });
   }
+
   function setFilter(f){
     curFilter=f;
     ['all','active','unpaid','soon'].forEach(x=>document.getElementById('f-'+x).classList.toggle('active',x===f));
@@ -357,7 +372,6 @@
     const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
     return Math.ceil((e-today)/86400000);
   }
-
   function renderMembers(){
     const q=document.getElementById('search-box').value.toLowerCase();
     const approved=allMembers.filter(m=>m.status==="Approved");
@@ -386,11 +400,12 @@
       const tagClass=hasDue?"tag-due":(dLeft<=7?"tag-soon":"tag-active");
       const tagText=hasDue?("Due ₹"+m.dueAmount):(dLeft<0?"Expired":(dLeft<=7?dLeft+"d left":"Active"));
       const avatarHtml=m.photo?'<img src="'+m.photo+'">':'';
-      const safeName=m.name.replace(/'/g,"\\'");
-      const msg=encodeURIComponent("Hi "+m.name+", your membership ("+m.pack+") at Demo Fitness Club expires on "+m.endDate+". Please renew to continue!");
-      const waLink=WA_BASE+m.mobile.replace(/\D/g,'').slice(-10)+"?text="+msg;
+      const remindUrl=buildRemindLink(m,dLeft);
+      const welcomeUrl=buildWelcomeLink(m.mobile,m.name,m.pack,m.startDate,m.endDate,m.amountPaid,m.paymentMode,false);
+      const remBtnStyle=dLeft<0?"background:#fee2e2;color:#b91c1c":(dLeft<=7?"background:#fef3c7;color:#b45309":"background:#dcfce7;color:#15803d");
+      const remBtnText=dLeft<0?"🚨 Expired Remind":(dLeft<=7?"⏰ Remind ("+dLeft+"d)":"⏰ Remind");
 
-      box.innerHTML+='<div class="m-row"><div class="m-head"><div style="display:flex;align-items:center;gap:10px"><div class="avatar" onclick="triggerLatePhoto('+m.row+')">'+avatarHtml+'</div><div><div style="font-weight:bold;font-size:15px">'+m.name+' <span style="font-size:11px;color:#6b7280;font-weight:normal">('+m.gender+', '+m.age+'y)</span></div><div style="font-size:12px;color:#6b7280">'+m.pack.split('-')[0].trim()+' · till '+m.endDate+'</div></div></div><span class="status-tag '+tagClass+'">'+tagText+'</span></div><div class="m-btns"><button class="sm-btn" style="background:#111827;color:#fff" onclick="openPayModal('+m.row+')">🔄 Renew / Pay</button><a class="sm-btn" style="background:#dcfce7;color:#15803d" href="'+waLink+'" target="_blank">💬 WhatsApp</a><button class="sm-btn" style="background:#f3f4f6;color:#374151" onclick="triggerLatePhoto('+m.row+')">📷 '+(m.photo?'Change Photo':'Add Photo')+'</button>'+(m.screenshot&&m.screenshot.startsWith("http")?'<a class="sm-btn" style="background:#dbeafe;color:#1d4ed8" href="'+m.screenshot+'" target="_blank">🧾 Receipt</a>':'')+'</div></div>';
+      box.innerHTML+='<div class="m-row"><div class="m-head"><div style="display:flex;align-items:center;gap:10px"><div class="avatar" onclick="triggerLatePhoto('+m.row+')">'+avatarHtml+'</div><div><div style="font-weight:bold;font-size:15px">'+m.name+' <span style="font-size:11px;color:#6b7280;font-weight:normal">('+m.gender+', '+m.age+'y)</span></div><div style="font-size:12px;color:#6b7280">'+m.pack.split('-')[0].trim()+' · till '+m.endDate+'</div></div></div><span class="status-tag '+tagClass+'">'+tagText+'</span></div><div class="m-btns"><button class="sm-btn" style="background:#111827;color:#fff" onclick="openPayModal('+m.row+')">🔄 Renew / Pay</button><a class="sm-btn" style="'+remBtnStyle+'" href="'+remindUrl+'" target="_blank">'+remBtnText+'</a><a class="sm-btn" style="background:#e0e7ff;color:#3730a3" href="'+welcomeUrl+'" target="_blank">🎉 Welcome</a><button class="sm-btn" style="background:#f3f4f6;color:#374151" onclick="triggerLatePhoto('+m.row+')">📷 '+(m.photo?'Photo':'Add Photo')+'</button>'+(m.screenshot&&m.screenshot.startsWith("http")?'<a class="sm-btn" style="background:#dbeafe;color:#1d4ed8" href="'+m.screenshot+'" target="_blank">🧾 Receipt</a>':'')+'</div></div>';
     });
   }
 
@@ -402,12 +417,22 @@
     if(!pen.length){box.innerHTML='<p style="text-align:center;color:#6b7280;padding:20px">No pending approvals.</p>';return}
     pen.forEach(m=>{
       const safeName=m.name.replace(/'/g,"\\'");
-      box.innerHTML+='<div class="m-row"><div class="m-head"><div><div style="font-weight:bold">'+m.name+' ('+m.gender+', '+m.age+'y)</div><div style="font-size:12px;color:#6b7280">'+m.pack+' · UTR: '+m.utr+'</div></div><span class="status-tag tag-soon">Pending</span></div><div class="m-btns">'+(m.screenshot&&m.screenshot.startsWith("http")?'<a class="sm-btn" style="background:#dbeafe;color:#1d4ed8" href="'+m.screenshot+'" target="_blank">🖼️ View Receipt</a>':'')+'<button class="sm-btn" style="background:#16a34a;color:#fff" onclick="approveOrDelete(\'approve\','+m.row+',\''+safeName+'\')">✅ Approve</button><button class="sm-btn" style="background:#fee2e2;color:#b91c1c" onclick="approveOrDelete(\'delete\','+m.row+',\''+safeName+'\')">🗑️ Remove</button></div></div>';
+      const isRen=(m.status==="Pending Renewal");
+      const badgeHtml=isRen?'<span class="status-tag" style="background:#dbeafe;color:#1d4ed8">RENEWAL</span>':'<span class="status-tag tag-soon">NEW</span>';
+      box.innerHTML+='<div class="m-row"><div class="m-head"><div><div style="font-weight:bold">'+m.name+' ('+m.gender+', '+m.age+'y)</div><div style="font-size:12px;color:#6b7280">'+m.pack+' · UTR: '+m.utr+'</div></div>'+badgeHtml+'</div><div class="m-btns">'+(m.screenshot&&m.screenshot.startsWith("http")?'<a class="sm-btn" style="background:#dbeafe;color:#1d4ed8" href="'+m.screenshot+'" target="_blank">🖼️ View Receipt</a>':'')+'<button class="sm-btn" style="background:#16a34a;color:#fff" onclick="approveOrDelete(\'approve\','+m.row+',\''+safeName+'\')">✅ Approve & WhatsApp</button><button class="sm-btn" style="background:#fee2e2;color:#b91c1c" onclick="approveOrDelete(\'delete\','+m.row+',\''+safeName+'\')">🗑️ Remove</button></div></div>';
     });
   }
 
   async function approveOrDelete(action,row,name){
-    if(!confirm((action==="approve"?"Approve ":"Move to Rejected log: ")+name+"?"))return;
+    if(!confirm((action==="approve"?"Approve & send WhatsApp to ":"Move to Rejected log: ")+name+"?"))return;
+    const m=allMembers.find(x=>x.row===row);
+    let waWin=null;
+    if(action==="approve"&&m){
+      const isRen=(m.status==="Pending Renewal");
+      const cleanPk=isRen?(m.pack.split(" -> ")[1]||m.pack):m.pack;
+      const url=buildWelcomeLink(m.mobile,m.name,cleanPk,m.startDate,m.endDate,0,"UPI",isRen);
+      waWin=window.open(url,"_blank");
+    }
     await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:action,row:row})});
     setTimeout(loadMembers,1200);
   }
@@ -493,17 +518,16 @@
     let photoUrl="";
     const fInput=document.getElementById('add-photo');
     if(fInput.files.length>0)photoUrl=await uploadImg(fInput.files[0]);
+    const pk=document.getElementById('add-pack').value,st=document.getElementById('add-start').value,en=document.getElementById('add-end').value;
+    const md=document.getElementById('add-mode').value,pd=Number(document.getElementById('add-paid').value||0);
+    const waUrl=buildWelcomeLink(mobile,name,pk,st,en,pd,md,false);
     const payload={
       action:"manual_add",name:name,mobile:mobile,age:age,
       gender:document.getElementById('add-gender').value,
       experience:document.getElementById('add-exp').value,
-      pack:document.getElementById('add-pack').value,
-      customStart:document.getElementById('add-start').value,
-      customEnd:document.getElementById('add-end').value,
-      paymentMode:document.getElementById('add-mode').value,
-      amountPaid:Number(document.getElementById('add-paid').value||0),
-      photoUrl:photoUrl
+      pack:pk,customStart:st,customEnd:en,paymentMode:md,amountPaid:pd,photoUrl:photoUrl
     };
+    window.open(waUrl,"_blank");
     await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)});
     ['add-name','add-mobile','add-age','add-photo'].forEach(id=>document.getElementById(id).value="");
     btn.disabled=false;btn.innerText="Save & Approve Member";
@@ -543,4 +567,3 @@
 </script>
 </body>
 </html>
-

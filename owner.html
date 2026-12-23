@@ -114,6 +114,18 @@
     document.getElementById('member-list').innerHTML='<p style="text-align:center;color:#38bdf8">Updating...</p>';
     try{await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:action,row:rowNum})});setTimeout(loadMembers,1200)}catch(e){alert("Error updating.");loadMembers()}
   }
+  async function renewMember(rowNum,name){
+    const choice=prompt("Renew "+name+" (Cash Paid):\nType 1 for Monthly (+30 days)\nType 2 for Quarterly (+90 days)\nType 3 for 6-Monthly (+180 days)\nType 4 for Yearly (+365 days)","1");
+    if(!choice)return;
+    const plans={"1":{pack:"Monthly - ₹500",days:30},"2":{pack:"Quarterly - ₹1,400",days:90},"3":{pack:"6-Monthly - ₹2,500",days:180},"4":{pack:"Yearly - ₹4,500",days:365}};
+    const selected=plans[choice.trim()];
+    if(!selected){alert("Invalid choice! Please type 1, 2, 3, or 4.");return}
+    document.getElementById('member-list').innerHTML='<p style="text-align:center;color:#38bdf8">Renewing membership...</p>';
+    try{
+      await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"renew",row:rowNum,pack:selected.pack,days:selected.days})});
+      setTimeout(loadMembers,1200);
+    }catch(e){alert("Error renewing.");loadMembers()}
+  }
   function renderList(){
     const q=document.getElementById('search').value.toLowerCase(),list=document.getElementById('member-list');list.innerHTML="";
     const filtered=allMembers.filter(m=>(currentTab==="approved"?m.status==="Approved":m.status!=="Approved")&&(m.name.toLowerCase().includes(q)||m.mobile.includes(q)));
@@ -124,7 +136,7 @@
       const waLink=WA_BASE+m.mobile.replace(/\D/g,'').slice(-10)+"?text="+msg;
       const safeName=m.name.replace(/'/g,"\\'");
       const receiptBtn=hasImg?'<a class="btn btn-proof" href="'+m.screenshot+'" target="_blank">🖼️ View Receipt</a>':'<span class="btn btn-disabled">'+(m.screenshot==="Added by Owner"?"Added by Owner":"No Screenshot")+'</span>';
-      const actionBtns=isApp?'<a class="btn btn-wa" href="'+waLink+'" target="_blank">💬 WhatsApp Reminder</a>':'<button class="btn btn-approve" onclick="handleAction(\'approve\','+m.row+',\''+safeName+'\')">✅ Approve</button><button class="btn btn-remove" onclick="handleAction(\'delete\','+m.row+',\''+safeName+'\')">🗑️ Remove Application</button>';
+      const actionBtns=isApp?'<a class="btn btn-wa" href="'+waLink+'" target="_blank">💬 WhatsApp</a><button class="btn btn-approve" style="grid-column:span 2" onclick="renewMember('+m.row+',\''+safeName+'\')">🔄 Renew / Extend Validity</button>':'<button class="btn btn-approve" onclick="handleAction(\'approve\','+m.row+',\''+safeName+'\')">✅ Approve</button><button class="btn btn-remove" onclick="handleAction(\'delete\','+m.row+',\''+safeName+'\')">🗑️ Remove Application</button>';
       list.innerHTML+='<div class="member-card '+(isApp?'approved':'')+'"><div class="member-top"><b style="font-size:17px">'+m.name+' <span style="font-size:13px;color:#94a3b8;font-weight:normal">('+m.age+' yrs · '+m.experience+')</span></b><span class="badge '+(isApp?'ok':'')+'">'+(isApp?'✅ Approved':'⏳ Pending')+'</span></div><div class="details">📦 <b>Pack:</b> '+m.pack+'<br>📅 <b>Valid:</b> '+m.startDate+' → <b>'+m.endDate+'</b><br>📱 <b>Mobile:</b> '+m.mobile+' · 🧾 <b>Ref:</b> '+m.utr+'</div><div class="actions">'+receiptBtn+actionBtns+'</div></div>';
     });
   }

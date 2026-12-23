@@ -3,199 +3,129 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Demo Fitness Club - Owner Dashboard</title>
+  <title>Demo Fitness Club - Owner</title>
   <style>
-    body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
-    .container { max-width: 600px; margin: 0 auto; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .header h2 { margin: 0; font-size: 20px; }
-    .refresh-btn { background: #334155; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: bold; }
-    .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-    .stat-card { background: #1e293b; padding: 14px; border-radius: 12px; text-align: center; }
-    .stat-num { font-size: 22px; font-weight: bold; color: #38bdf8; }
-    .stat-label { font-size: 12px; color: #94a3b8; margin-top: 4px; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; background: #1e293b; padding: 6px; border-radius: 12px; }
-    .tab-btn { padding: 10px; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; background: transparent; color: #94a3b8; }
-    .tab-btn.active { background: #38bdf8; color: #0f172a; }
-    .search-box { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #fff; box-sizing: border-box; font-size: 15px; margin-bottom: 16px; }
-    .member-card { background: #1e293b; padding: 16px; border-radius: 12px; margin-bottom: 12px; border-left: 4px solid #f59e0b; }
-    .member-card.approved { border-left-color: #22c55e; }
-    .member-top { display: flex; justify-content: space-between; align-items: center; }
-    .member-name { font-size: 17px; font-weight: bold; }
-    .badge { font-size: 11px; padding: 4px 8px; border-radius: 6px; font-weight: bold; background: #78350f; color: #fbbf24; }
-    .badge.ok { background: #14532d; color: #4ade80; }
-    .details { font-size: 13px; color: #cbd5e1; margin-top: 8px; line-height: 1.6; }
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-    .btn { text-align: center; padding: 9px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: bold; border: none; cursor: pointer; }
-    .btn-wa { background: #16a34a; color: #fff; }
-    .btn-proof { background: #3b82f6; color: #fff; }
-    .btn-approve { background: #10b981; color: #052e16; }
-    .btn-remove { background: #ef4444; color: #fff; grid-column: span 2; }
-    .btn-disabled { background: #334155; color: #64748b; pointer-events: none; }
-    #pin-screen { max-width: 340px; margin: 80px auto; background: #1e293b; padding: 25px; border-radius: 16px; text-align: center; }
-    #pin-input { width: 100%; padding: 12px; font-size: 20px; text-align: center; letter-spacing: 6px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; box-sizing: border-box; margin: 15px 0; }
-    .login-btn { width: 100%; padding: 12px; background: #38bdf8; color: #0f172a; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
-    .hidden { display: none; }
+    body{font-family:Arial,sans-serif;background:#0f172a;color:#f8fafc;margin:0;padding:16px}
+    .container{max-width:600px;margin:0 auto}
+    .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    .refresh-btn{background:#334155;color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:bold}
+    .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+    .stat-card{background:#1e293b;padding:12px;border-radius:12px;text-align:center}
+    .stat-num{font-size:22px;font-weight:bold;color:#38bdf8}
+    .stat-label{font-size:12px;color:#94a3b8;margin-top:4px}
+    .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:14px;background:#1e293b;padding:6px;border-radius:12px}
+    .tab-btn{padding:10px 4px;border:none;border-radius:8px;font-size:13px;font-weight:bold;cursor:pointer;background:transparent;color:#94a3b8}
+    .tab-btn.active{background:#38bdf8;color:#0f172a}
+    .search-box,.form-card input,.form-card select{width:100%;padding:11px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;box-sizing:border-box;font-size:14px;margin-bottom:12px}
+    .member-card{background:#1e293b;padding:15px;border-radius:12px;margin-bottom:12px;border-left:4px solid #f59e0b}
+    .member-card.approved{border-left-color:#22c55e}
+    .member-top{display:flex;justify-content:space-between;align-items:center}
+    .badge{font-size:11px;padding:4px 8px;border-radius:6px;font-weight:bold;background:#78350f;color:#fbbf24}
+    .badge.ok{background:#14532d;color:#4ade80}
+    .details{font-size:13px;color:#cbd5e1;margin-top:8px;line-height:1.6}
+    .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+    .btn{text-align:center;padding:9px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:bold;border:none;cursor:pointer}
+    .btn-wa{background:#16a34a;color:#fff}
+    .btn-proof{background:#3b82f6;color:#fff}
+    .btn-approve{background:#10b981;color:#052e16}
+    .btn-remove{background:#ef4444;color:#fff;grid-column:span 2}
+    .btn-disabled{background:#334155;color:#64748b;pointer-events:none}
+    .form-card{background:#1e293b;padding:18px;border-radius:14px}
+    .form-card label{display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;font-weight:bold}
+    .form-card input,.form-card select{background:#0f172a;border-color:#475569}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .save-btn{width:100%;padding:13px;background:#22c55e;color:#052e16;border:none;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer}
+    #pin-screen{max-width:340px;margin:80px auto;background:#1e293b;padding:25px;border-radius:16px;text-align:center}
+    #pin-input{width:100%;padding:12px;font-size:20px;text-align:center;letter-spacing:6px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;margin:15px 0}
+    .login-btn{width:100%;padding:12px;background:#38bdf8;color:#0f172a;border:none;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer}
+    .hidden{display:none}
   </style>
 </head>
 <body>
-
-<!-- PIN LOCK SCREEN -->
 <div id="pin-screen">
   <h2>🔒 Owner Login</h2>
-  <p style="color:#94a3b8; font-size:14px;">Enter 4-digit Owner PIN</p>
+  <p style="color:#94a3b8;font-size:14px">Enter 4-digit Owner PIN</p>
   <input type="password" id="pin-input" maxlength="4" placeholder="••••">
   <button class="login-btn" onclick="unlock()">Open Dashboard</button>
 </div>
-
-<!-- MAIN DASHBOARD -->
 <div id="dashboard" class="container hidden">
-  <div class="header">
-    <h2>💪 Demo Fitness Owner</h2>
-    <button class="refresh-btn" onclick="loadMembers()">↻ Refresh</button>
-  </div>
-
+  <div class="header"><h2>💪 Demo Fitness Owner</h2><button class="refresh-btn" onclick="loadMembers()">↻ Refresh</button></div>
   <div class="stats">
-    <div class="stat-card">
-      <div class="stat-num" id="total-count">0</div>
-      <div class="stat-label">Total</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-num" id="approved-count" style="color:#4ade80;">0</div>
-      <div class="stat-label">Approved</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-num" id="pending-count" style="color:#fbbf24;">0</div>
-      <div class="stat-label">Pending</div>
-    </div>
+    <div class="stat-card"><div class="stat-num" id="total-count">0</div><div class="stat-label">Total</div></div>
+    <div class="stat-card"><div class="stat-num" id="approved-count" style="color:#4ade80">0</div><div class="stat-label">Approved</div></div>
+    <div class="stat-card"><div class="stat-num" id="pending-count" style="color:#fbbf24">0</div><div class="stat-label">Pending</div></div>
   </div>
-
-  <!-- SEPARATE TABS -->
   <div class="tabs">
     <button class="tab-btn active" id="tab-approved" onclick="switchTab('approved')">✅ Approved (<span id="tab-app-num">0</span>)</button>
     <button class="tab-btn" id="tab-pending" onclick="switchTab('pending')">⏳ Pending (<span id="tab-pen-num">0</span>)</button>
+    <button class="tab-btn" id="tab-add" onclick="switchTab('add')">➕ Add Member</button>
   </div>
-
-  <input type="text" class="search-box" id="search" placeholder="🔍 Search member by name or mobile..." oninput="renderList()">
-
-  <div id="member-list">Loading members...</div>
+  <div id="list-section">
+    <input type="text" class="search-box" id="search" placeholder="🔍 Search member by name or mobile..." oninput="renderList()">
+    <div id="member-list">Loading members...</div>
+  </div>
+  <div id="add-section" class="form-card hidden">
+    <h3 style="margin-top:0;color:#38bdf8">Add Existing or Cash Member</h3>
+    <label>Full Name</label><input type="text" id="m-name" placeholder="Enter member name">
+    <label>Mobile Number (WhatsApp)</label><input type="tel" id="m-mobile" placeholder="e.g. 9876543210">
+    <div class="row2">
+      <div><label>Age</label><input type="number" id="m-age" placeholder="e.g. 25"></div>
+      <div><label>Experience</label><select id="m-exp"><option value="New to Gym">New to Gym</option><option value="Experienced">Experienced</option></select></div>
+    </div>
+    <label>Membership Pack</label>
+    <select id="m-pack" onchange="autoCalcEnd()">
+      <option value="Monthly - ₹500" data-days="30">Monthly - ₹500</option>
+      <option value="Quarterly - ₹1,400" data-days="90">Quarterly - ₹1,400</option>
+      <option value="6-Monthly - ₹2,500" data-days="180">6-Monthly - ₹2,500</option>
+      <option value="Yearly - ₹4,500" data-days="365">Yearly - ₹4,500</option>
+    </select>
+    <div class="row2">
+      <div><label>Starting Date</label><input type="date" id="m-start" onchange="autoCalcEnd()"></div>
+      <div><label>Ending Date</label><input type="date" id="m-end"></div>
+    </div>
+    <label>Payment Type / Note</label>
+    <select id="m-note"><option value="Cash Paid">Cash Paid</option><option value="Existing Member">Existing Member</option><option value="UPI Paid Direct">UPI Paid Direct</option></select>
+    <button class="save-btn" id="save-btn" onclick="saveManualMember()">✅ Add & Approve Member</button>
+  </div>
 </div>
-
 <script>
-  const OWNER_PIN = "1234";
-  const SCRIPT_URL = atob("aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6aDJDRFlnV0Q3R3NfRTdTSGRFYnVncHpwclpyS3I4WE9NNW1qakJ2NG9ZZEhjQTFmS3ItU3dWTG5WRmNvMkd4VVkvZXhlYw==");
-  const WA_BASE = atob("aHR0cHM6Ly93YS5tZS85MQ==");
-  let allMembers = [];
-  let currentTab = "approved";
-
-  function unlock() {
-    if (document.getElementById('pin-input').value === OWNER_PIN) {
-      document.getElementById('pin-screen').classList.add('hidden');
-      document.getElementById('dashboard').classList.remove('hidden');
-      loadMembers();
-    } else {
-      alert("Wrong PIN!");
-    }
+  const OWNER_PIN="1234",SCRIPT_URL=atob("aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6aDJDRFlnV0Q3R3NfRTdTSGRFYnVncHpwclpyS3I4WE9NNW1qakJ2NG9ZZEhjQTFmS3ItU3dWTG5WRmNvMkd4VVkvZXhlYw=="),WA_BASE=atob("aHR0cHM6Ly93YS5tZS85MQ==");
+  let allMembers=[],currentTab="approved";
+  function unlock(){if(document.getElementById('pin-input').value===OWNER_PIN){document.getElementById('pin-screen').classList.add('hidden');document.getElementById('dashboard').classList.remove('hidden');setDefaultDates();loadMembers()}else alert("Wrong PIN!")}
+  function setDefaultDates(){document.getElementById('m-start').value=new Date().toISOString().split('T')[0];autoCalcEnd()}
+  function autoCalcEnd(){const s=document.getElementById('m-start').value;if(!s)return;const p=document.getElementById('m-pack'),days=parseInt(p.options[p.selectedIndex].getAttribute('data-days')),d=new Date(s);d.setDate(d.getDate()+days);document.getElementById('m-end').value=d.toISOString().split('T')[0]}
+  function switchTab(t){currentTab=t;['approved','pending','add'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('active',t===x));document.getElementById('list-section').classList.toggle('hidden',t==='add');document.getElementById('add-section').classList.toggle('hidden',t!=='add');if(t!=='add')renderList()}
+  async function saveManualMember(){
+    const name=document.getElementById('m-name').value.trim(),mobile=document.getElementById('m-mobile').value.trim(),age=document.getElementById('m-age').value.trim();
+    if(!name||!mobile||!age){alert("Please fill Name, Mobile, and Age!");return}
+    const btn=document.getElementById('save-btn');btn.disabled=true;btn.innerText="Saving Member...";
+    try{
+      await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"manual_add",name:name,mobile:mobile,age:age,experience:document.getElementById('m-exp').value,pack:document.getElementById('m-pack').value,customStart:document.getElementById('m-start').value,customEnd:document.getElementById('m-end').value,paymentNote:document.getElementById('m-note').value})});
+      ['m-name','m-mobile','m-age'].forEach(id=>document.getElementById(id).value="");setDefaultDates();btn.disabled=false;btn.innerText="✅ Add & Approve Member";switchTab('approved');setTimeout(loadMembers,1000);
+    }catch(e){alert("Error adding member.");btn.disabled=false;btn.innerText="✅ Add & Approve Member"}
   }
-
-  function switchTab(tab) {
-    currentTab = tab;
-    document.getElementById('tab-approved').classList.toggle('active', tab === 'approved');
-    document.getElementById('tab-pending').classList.toggle('active', tab === 'pending');
-    renderList();
+  async function loadMembers(){
+    document.getElementById('member-list').innerHTML='<p style="text-align:center;color:#94a3b8">Loading live data...</p>';
+    try{const res=await fetch(SCRIPT_URL);allMembers=(await res.json()).reverse();updateStats();renderList()}catch(e){document.getElementById('member-list').innerHTML='<p style="text-align:center;color:#f87171">Could not load data.</p>'}
   }
-
-  async function loadMembers() {
-    document.getElementById('member-list').innerHTML = "<p style='text-align:center; color:#94a3b8;'>Loading live data...</p>";
-    try {
-      const res = await fetch(SCRIPT_URL);
-      const data = await res.json();
-      allMembers = data.reverse();
-      updateStats();
-      renderList();
-    } catch (e) {
-      document.getElementById('member-list').innerHTML = "<p style='text-align:center; color:#f87171;'>Could not load data. Make sure doGet() is deployed as a New Version.</p>";
-    }
+  function updateStats(){const app=allMembers.filter(m=>m.status==="Approved").length,pen=allMembers.length-app;document.getElementById('total-count').innerText=allMembers.length;document.getElementById('approved-count').innerText=app;document.getElementById('pending-count').innerText=pen;document.getElementById('tab-app-num').innerText=app;document.getElementById('tab-pen-num').innerText=pen}
+  async function handleAction(action,rowNum,name){
+    if(!confirm(action==="approve"?"Approve membership for "+name+"?":"Remove "+name+"'s application?"))return;
+    document.getElementById('member-list').innerHTML='<p style="text-align:center;color:#38bdf8">Updating...</p>';
+    try{await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:action,row:rowNum})});setTimeout(loadMembers,1200)}catch(e){alert("Error updating.");loadMembers()}
   }
-
-  function updateStats() {
-    const approved = allMembers.filter(m => m.status === "Approved").length;
-    const pending = allMembers.length - approved;
-    document.getElementById('total-count').innerText = allMembers.length;
-    document.getElementById('approved-count').innerText = approved;
-    document.getElementById('pending-count').innerText = pending;
-    document.getElementById('tab-app-num').innerText = approved;
-    document.getElementById('tab-pen-num').innerText = pending;
-  }
-
-  async function handleAction(action, rowNum, memberName) {
-    const confirmMsg = action === "approve" 
-      ? `Approve payment and activate membership for ${memberName}?`
-      : `Remove ${memberName}'s application permanently?`;
-    if (!confirm(confirmMsg)) return;
-
-    document.getElementById('member-list').innerHTML = "<p style='text-align:center; color:#38bdf8;'>Updating Google Sheet...</p>";
-
-    try {
-      await fetch(SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify({ action: action, row: rowNum })
-      });
-      setTimeout(loadMembers, 1200);
-    } catch (e) {
-      alert("Error updating status. Please try again.");
-      loadMembers();
-    }
-  }
-
-  function renderList() {
-    const q = document.getElementById('search').value.toLowerCase();
-    const list = document.getElementById('member-list');
-    list.innerHTML = "";
-
-    const tabFiltered = allMembers.filter(m => {
-      const isApproved = m.status === "Approved";
-      return currentTab === "approved" ? isApproved : !isApproved;
-    });
-
-    const filtered = tabFiltered.filter(m => m.name.toLowerCase().includes(q) || m.mobile.includes(q));
-    if (filtered.length === 0) {
-      list.innerHTML = `<p style='text-align:center; color:#94a3b8;'>No ${currentTab} members found.</p>`;
-      return;
-    }
-
-    filtered.forEach(m => {
-      const hasScreenshot = m.screenshot && m.screenshot.startsWith("http");
-      const isApproved = m.status === "Approved";
-
-      const cleanMobile = m.mobile.replace(/\D/g, '').slice(-10);
-      const waMsg = encodeURIComponent(`Hi ${m.name}, your membership (${m.pack}) at Demo Fitness Club expires on ${m.endDate}. Please renew to continue!`);
-      const waLink = `${WA_BASE}${cleanMobile}?text=${waMsg}`;
-
-      list.innerHTML += `
-        <div class="member-card ${isApproved ? 'approved' : ''}">
-          <div class="member-top">
-            <div class="member-name">${m.name} <span style="font-size:13px; color:#94a3b8; font-weight:normal;">(${m.age} yrs · ${m.experience})</span></div>
-            <span class="badge ${isApproved ? 'ok' : ''}">${isApproved ? '✅ Approved' : '⏳ Pending'}</span>
-          </div>
-          <div class="details">
-            📦 <b>Pack:</b> ${m.pack}<br>
-            📅 <b>Valid:</b> ${m.startDate} → <b>${m.endDate}</b><br>
-            📱 <b>Mobile:</b> ${m.mobile} · 🧾 <b>UTR:</b> ${m.utr}
-          </div>
-          <div class="actions">
-            ${hasScreenshot 
-              ? `<a class="btn btn-proof" href="${m.screenshot}" target="_blank">🖼️ View Receipt</a>` 
-              : `<span class="btn btn-disabled">No Screenshot</span>`}
-            ${isApproved 
-              ? `<a class="btn btn-wa" href="${waLink}" target="_blank">💬 WhatsApp Reminder</a>`
-              : `<button class="btn btn-approve" onclick="handleAction('approve', ${m.row}, '${m.name.replace(/'/g, "\\'")}')">✅ Approve</button>
-                 <button class="btn btn-remove" onclick="handleAction('delete', ${m.row}, '${m.name.replace(/'/g, "\\'")}')">🗑️ Remove Application</button>`}
-          </div>
-        </div>
-      `;
+  function renderList(){
+    const q=document.getElementById('search').value.toLowerCase(),list=document.getElementById('member-list');list.innerHTML="";
+    const filtered=allMembers.filter(m=>(currentTab==="approved"?m.status==="Approved":m.status!=="Approved")&&(m.name.toLowerCase().includes(q)||m.mobile.includes(q)));
+    if(!filtered.length){list.innerHTML='<p style="text-align:center;color:#94a3b8">No '+currentTab+' members found.</p>';return}
+    filtered.forEach(m=>{
+      const hasImg=m.screenshot&&m.screenshot.startsWith("http"),isApp=m.status==="Approved";
+      const msg=encodeURIComponent("Hi "+m.name+", your membership ("+m.pack+") at Demo Fitness Club expires on "+m.endDate+". Please renew to continue!");
+      const waLink=WA_BASE+m.mobile.replace(/\D/g,'').slice(-10)+"?text="+msg;
+      const safeName=m.name.replace(/'/g,"\\'");
+      const receiptBtn=hasImg?'<a class="btn btn-proof" href="'+m.screenshot+'" target="_blank">🖼️ View Receipt</a>':'<span class="btn btn-disabled">'+(m.screenshot==="Added by Owner"?"Added by Owner":"No Screenshot")+'</span>';
+      const actionBtns=isApp?'<a class="btn btn-wa" href="'+waLink+'" target="_blank">💬 WhatsApp Reminder</a>':'<button class="btn btn-approve" onclick="handleAction(\'approve\','+m.row+',\''+safeName+'\')">✅ Approve</button><button class="btn btn-remove" onclick="handleAction(\'delete\','+m.row+',\''+safeName+'\')">🗑️ Remove Application</button>';
+      list.innerHTML+='<div class="member-card '+(isApp?'approved':'')+'"><div class="member-top"><b style="font-size:17px">'+m.name+' <span style="font-size:13px;color:#94a3b8;font-weight:normal">('+m.age+' yrs · '+m.experience+')</span></b><span class="badge '+(isApp?'ok':'')+'">'+(isApp?'✅ Approved':'⏳ Pending')+'</span></div><div class="details">📦 <b>Pack:</b> '+m.pack+'<br>📅 <b>Valid:</b> '+m.startDate+' → <b>'+m.endDate+'</b><br>📱 <b>Mobile:</b> '+m.mobile+' · 🧾 <b>Ref:</b> '+m.utr+'</div><div class="actions">'+receiptBtn+actionBtns+'</div></div>';
     });
   }
 </script>

@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -76,12 +76,13 @@
   </div>
 </div>
 <script type="module">
-  import { initializeApp } from "https://gstatic.com";
-  import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } from "https://gstatic.com";
+  const FB_BASE = atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yLw==");
+  const { initializeApp } = await import(FB_BASE + "firebase-app.js");
+  const { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } = await import(FB_BASE + "firebase-firestore.js");
 
   const firebaseConfig = {
     apiKey: "AIzaSyCgHx9IB_0o-BrlMOt-5V0tFYvLm2DPxio",
-    authDomain: "https://firebaseapp.com",
+    authDomain: atob("Z3ltLW1hbmFnZXItcHJvLWIxZjYyLmZpcmViYXNlYXBwLmNvbQ=="),
     projectId: "gym-manager-pro-b1f62",
     storageBucket: "gym-manager-pro-b1f62.firebasestorage.app",
     messagingSenderId: "24883588948",
@@ -150,7 +151,7 @@
 
     document.getElementById('summary').innerText = "Member: " + n + " | Pack: " + sel.value;
     document.getElementById('upiAppBtn').href = upiUri;
-    document.getElementById('qrImg').src = "https://qrserver.com" + encodeURIComponent(upiUri);
+    document.getElementById('qrImg').src = atob("aHR0cHM6Ly9hcGkucXJzZXJ2ZXIuY29tL3YxL2NyZWF0ZS1xci1jb2RlLz9zaXplPTIwMHgyMDAmZGF0YT0=") + encodeURIComponent(upiUri);
 
     document.getElementById('step1').classList.add('hidden');
     document.getElementById('step2').classList.remove('hidden');
@@ -187,7 +188,7 @@
     const smallBlob = await compressImage(file);
     const fd = new FormData();
     fd.append("image", smallBlob, "upload.jpg");
-    const res = await fetch("https://imgbb.com" + gymData.imgbbKey, { method: "POST", body: fd });
+    const res = await fetch(atob("aHR0cHM6Ly9hcGkuaW1nYmIuY29tLzEvdXBsb2FkP2tleT0=") + gymData.imgbbKey, { method: "POST", body: fd });
     const data = await res.json();
     if (data.success) return data.data.url;
     throw new Error("Image upload failed");
@@ -245,3 +246,4 @@
 </script>
 </body>
 </html>
+

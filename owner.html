@@ -317,7 +317,7 @@
   const VERIFIED_BASE=atob("aHR0cHM6Ly9hbnVqbWFoYXRvMjIyLXBpeGVsLmdpdGh1Yi5pby9HeW0tZGVtbw==");
   const VERIFIED_RENEW=VERIFIED_BASE+"/renew.html",VERIFIED_RECEIPT=VERIFIED_BASE+"/receipt.html",UPI_ID="anujmahato2007@okhdfcbank";
   const GYM_ADDRESS="Barwa Rajapakar, Pin: 274407, Uttar Pradesh, India";
-  let allMembers=[],allPayments=[],allRemoved=[],curPeriod="today",curFilter="all",photoTargetRow=null;
+  let allMembers=new Array(),allPayments=new Array(),allRemoved=new Array(),curPeriod="today",curFilter="all",photoTargetRow=null;
 
   function unlock(){
     if(document.getElementById('pin-input').value===OWNER_PIN){
@@ -344,14 +344,14 @@
 
   function parseDateObj(str){
     if(!str)return null;
-    const clean=String(str).split(',')[0].trim();
+    const clean=String(str).split(',').at(0).trim();
     const d=new Date(clean);
     return isNaN(d.getTime())?null:d;
   }
 
   function calcExpiryClient(startStr,months){
     const parts=startStr.split('-');
-    const d=new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]));
+    const d=new Date(Number(parts.at(0)),Number(parts.at(1))-1,Number(parts.at(2)));
     const origDay=d.getDate();
     d.setMonth(d.getMonth()+Number(months));
     if(d.getDate()!==origDay)d.setDate(0);
@@ -362,12 +362,12 @@
 
   function getNextReceiptPreview(){
     const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-    const mPrefix=months[new Date().getMonth()];
+    const mPrefix=months.at(new Date().getMonth());
     let maxNum=0;
     allPayments.forEach(p=>{
       const c=String(p.receiptNo||"").trim();
       if(c.startsWith(mPrefix+"-")){
-        const n=Number(c.split("-")[1]||0);
+        const n=Number(c.split("-").at(1)||0);
         if(n>maxNum)maxNum=n;
       }
     });
@@ -609,7 +609,7 @@
     const sel=document.getElementById('edit-member-select');
     sel.innerHTML="";
     allMembers.forEach(m=>{sel.innerHTML+='<option value="'+m.row+'">'+m.name+' ('+m.mobile+')</option>';});
-    const targetRow=rowNum||allMembers[0].row;
+    const targetRow=rowNum||allMembers.at(0).row;
     sel.value=String(targetRow);
     fillEditMemberFields(targetRow);
     document.getElementById('modal-edit-member').classList.remove('hidden');
@@ -667,10 +667,9 @@
     box.innerHTML="";
     if(!allRemoved.length){box.innerHTML='<p style="text-align:center;color:#6b7280;padding:20px">No rejected applications.</p>';return}
     allRemoved.forEach(r=>{
-      box.innerHTML+='<div class="m-row" style="border-left:4px solid #ef4444"><div class="m-head"><div><div style="font-weight:bold;font-size:15px">'+r.name+' <span style="font-size:11px;color:#6b7280;font-weight:normal">('+r.gender+', '+r.age+'y)</span></div><div style="font-size:12px;color:#6b7280">'+r.pack+' · Mob: '+r.mobile+'</div><div style="font-size:11px;color:#9ca3af">UTR: '+r.utr+' · Removed: '+r.date+'</div></div><span class="status-tag tag-due">Rejected</span></div>'+(r.screenshot&&r.screenshot.startsWith("http")?'<div class="m-btns"><a class="sm-btn" style="background:#fee2e2;color:#b91c1c" href="'+r.screenshot+'" target="_blank">🖼️ View Fake/Old Proof</a></div>':'')+'</div>';
+      box.innerHTML+='<div class="m-row" style="border-left:4px solid #ef4444"><div class="m-head"><div><div style="font-weight:bold;font-size:15px">'+r.name+' <span style="font-size:11px;color:#6b7280;font-weight:normal">('+r.gender+', '+r.age+'y)</span></div><div style="font-size:12px;color:#6b7280">'+r.pack+' · Mob: '+r.mobile+'</div><div style="font-size:11px;color:#b91c1c;font-weight:bold">Reason: '+(r.reason||"Rejected by Owner")+'</div><div style="font-size:11px;color:#9ca3af">UTR: '+r.utr+' · Removed: '+r.date+'</div></div><span class="status-tag tag-due">Rejected</span></div>'+(r.screenshot&&r.screenshot.startsWith("http")?'<div class="m-btns"><a class="sm-btn" style="background:#fee2e2;color:#b91c1c" href="'+r.screenshot+'" target="_blank">🖼️ View Fake/Old Proof</a></div>':'')+'</div>';
     });
   }
-
   function setFilter(f){
     curFilter=f;
     ['all','active','unpaid','soon'].forEach(x=>document.getElementById('f-'+x).classList.toggle('active',x===f));
@@ -716,7 +715,7 @@
       const remBtnStyle=dLeft<0?"background:#fee2e2;color:#b91c1c":(dLeft<=7?"background:#fef3c7;color:#b45309":"background:#dcfce7;color:#15803d");
       const remBtnText=dLeft<0?"🚨 Expired Remind":(dLeft<=7?"⏰ Remind ("+dLeft+"d)":"⏰ Remind");
 
-      box.innerHTML+='<div class="m-row"><div class="m-head"><div style="display:flex;align-items:center;gap:10px"><div class="avatar" onclick="triggerLatePhoto('+m.row+')">'+avatarHtml+'</div><div><div style="font-weight:bold;font-size:15px">'+m.name+' <span style="font-size:11px;color:#6b7280;font-weight:normal">('+m.gender+', '+m.age+'y)</span></div><div style="font-size:12px;color:#6b7280">'+m.pack.split('-')[0].trim()+' · till '+m.endDate+'</div></div></div><span class="status-tag '+tagClass+'">'+tagText+'</span></div><div class="m-btns"><button class="sm-btn" style="background:#111827;color:#fff" onclick="openPayModal('+m.row+',\'renewal\')">🔄 Renew / Pay</button><a class="sm-btn" style="'+remBtnStyle+'" href="'+remindUrl+'" target="_blank">'+remBtnText+'</a><button class="sm-btn" style="background:#f3f4f6;color:#374151" onclick="triggerLatePhoto('+m.row+')">📷 '+(m.photo?'Photo':'Add Photo')+'</button></div></div>';
+      box.innerHTML+='<div class="m-row"><div class="m-head"><div style="display:flex;align-items:center;gap:10px"><div class="avatar" onclick="triggerLatePhoto('+m.row+')">'+avatarHtml+'</div><div><div style="font-weight:bold;font-size:15px">'+m.name+' <span style="font-size:11px;color:#6b7280;font-weight:normal">('+m.gender+', '+m.age+'y)</span></div><div style="font-size:12px;color:#6b7280">'+m.pack.split('-').at(0).trim()+' · till '+m.endDate+'</div></div></div><span class="status-tag '+tagClass+'">'+tagText+'</span></div><div class="m-btns"><button class="sm-btn" style="background:#111827;color:#fff" onclick="openPayModal('+m.row+',\'renewal\')">🔄 Renew / Pay</button><a class="sm-btn" style="'+remBtnStyle+'" href="'+remindUrl+'" target="_blank">'+remBtnText+'</a><button class="sm-btn" style="background:#f3f4f6;color:#374151" onclick="triggerLatePhoto('+m.row+')">📷 '+(m.photo?'Photo':'Add Photo')+'</button></div></div>';
     });
   }
 
@@ -736,23 +735,37 @@
 
   function getPriceFromPack(p){
     const m=String(p||"").replace(/,/g,'').match(/₹\s*(\d+)/)||String(p||"").match(/(\d+)\s*$/);
-    return m?Number(m[1]):0;
+    return m?Number(m.at(1)):0;
   }
 
   async function approveOrDelete(action,row,name){
-    if(!confirm((action==="approve"?"Approve & generate receipt for ":"Move to Rejected log: ")+name+"?"))return;
     const m=allMembers.find(x=>x.row===row);
-    const nextRec=getNextReceiptPreview();
-    await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:action,row:row})});
-    if(action==="approve"&&m){
-      const isRen=(m.status==="Pending Renewal");
-      const cleanPk=isRen?(m.pack.split(" -> ")[1]||m.pack):m.pack;
-      const amt=getPriceFromPack(cleanPk);
-      openOfficialReceipt({
-        receiptNo:nextRec,name:m.name,mobile:m.mobile,address:m.address,photo:m.photo,
-        pack:cleanPk,start:m.startDate,end:m.endDate,
-        amount:amt,mode:"UPI",type:isRen?"PLAN RENEWAL":"NEW ADMISSION"
-      });
+    if(action==="approve"){
+      if(!confirm("Approve & generate receipt for "+name+"?"))return;
+      const nextRec=getNextReceiptPreview();
+      await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"approve",row:row})});
+      if(m){
+        const isRen=(m.status==="Pending Renewal");
+        const cleanPk=isRen?(m.pack.split(" -> ").at(1)||m.pack):m.pack;
+        const amt=getPriceFromPack(cleanPk);
+        openOfficialReceipt({
+          receiptNo:nextRec,name:m.name,mobile:m.mobile,address:m.address,photo:m.photo,
+          pack:cleanPk,start:m.startDate,end:m.endDate,
+          amount:amt,mode:"UPI",type:isRen?"PLAN RENEWAL":"NEW ADMISSION"
+        });
+      }
+    }else{
+      const reason=prompt("Enter rejection reason for "+name+":\n(e.g. Fake/Invalid Screenshot, Wrong UTR, Less Amount)","Invalid / Unverified Payment Proof");
+      if(reason===null)return;
+      const cleanReason=reason.trim()||"Unverified Payment Proof";
+      await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"delete",row:row,reason:cleanReason})});
+      if(m){
+        const cleanMob=String(m.mobile||"").replace(/\D/g,'').slice(-10);
+        const isRen=(m.status==="Pending Renewal");
+        const appType=isRen?"Membership Renewal":"Gym Registration";
+        const msg="❌ *"+appType+" Rejected - Demo Fitness Club*\n📍 "+GYM_ADDRESS+"\n\nHi *"+m.name+"*, your "+appType.toLowerCase()+" for *"+m.pack+"* could not be approved.\n\n⚠️ *Reason:* "+cleanReason+"\n\nPlease re-submit with valid payment proof or visit the gym desk for help.";
+        window.open(WA_BASE+cleanMob+"?text="+encodeURIComponent(msg),"_blank");
+      }
     }
     setTimeout(loadMembers,1200);
   }

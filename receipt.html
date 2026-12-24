@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -6,7 +6,6 @@
   <title>Official Receipt - Demo Fitness Club</title>
   <meta property="og:title" content="Official Membership Receipt - Demo Fitness Club">
   <meta property="og:description" content="Demo Fitness Club · Barwa Rajapakar, Pin: 274407, Uttar Pradesh, India">
-  <script src="https://cloudflare.com"></script>
   <style>
     *{box-sizing:border-box}
     body{font-family:Arial,sans-serif;background:#e5e7eb;margin:0;padding:16px;color:#111827}
@@ -36,6 +35,9 @@
 </head>
 <body>
 <div class="wrap">
+  <div id="loading-msg" style="text-align:center;padding:30px;font-weight:bold;color:#374151;display:none">⏳ Verifying Official Receipt...</div>
+  <div id="invalid-msg" style="text-align:center;padding:30px;background:#fee2e2;color:#b91c1c;border-radius:16px;font-weight:bold;display:none">❌ INVALID / FAKE RECEIPT<br><span style="font-size:12px;font-weight:normal">This receipt number was not found in Demo Fitness Club records.</span></div>
+
   <div class="receipt-card" id="receipt-capture">
     <div class="r-header">
       <div class="r-logo">DF</div>
@@ -53,7 +55,7 @@
         </div>
       </div>
 
-      <div class="row"><span class="lbl">Receipt No.</span><span class="val" id="r-no">#DFC-001</span></div>
+      <div class="row"><span class="lbl">Invoice / Receipt No.</span><span class="val" style="color:#15803d" id="r-no">-</span></div>
       <div class="row"><span class="lbl">Issue Date</span><span class="val" id="r-date">-</span></div>
       <div class="row"><span class="lbl">Membership Plan</span><span class="val" id="r-pack">-</span></div>
       <div class="row"><span class="lbl">Starting Date</span><span class="val" style="color:#15803d" id="r-start">-</span></div>
@@ -67,12 +69,12 @@
     </div>
 
     <div class="r-footer">
-      Thank you for training with <b>Demo Fitness Club</b>!<br>
-      This is a computer-generated membership receipt.
+      ✅ Verified Digital Receipt · <b>Demo Fitness Club</b><br>
+      This is a computer-generated official membership receipt.
     </div>
   </div>
 
-  <div class="actions">
+  <div class="actions" id="action-btns">
     <button class="btn btn-dl" id="dl-btn" onclick="downloadReceipt()">📥 Download Image</button>
     <button class="btn btn-pr" onclick="window.print()">🖨️ Print / PDF</button>
   </div>
@@ -80,36 +82,59 @@
 
 <script src="https://cloudflare.com"></script>
 <script>
+  const SCRIPT_URL = atob("aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6aDJDRFlnV0Q3R3NfRTdTSGRFYnVncHpwclpyS3I4WE9NNW1qakJ2NG9ZZEhjQTFmS3ItU3dWTG5WRmNvMkd4VVkvZXhlYw==");
   const p = new URLSearchParams(window.location.search);
-  const name = p.get("name") || "Member";
-  const mobile = p.get("mobile") || "-";
-  const addr = p.get("address") || "Not provided";
-  const photo = p.get("photo") || "";
-  const pack = p.get("pack") || "-";
-  const start = p.get("start") || "-";
-  const end = p.get("end") || "-";
-  const amt = p.get("amount") || "0";
-  const mode = p.get("mode") || "UPI";
-  const type = p.get("type") || "MEMBERSHIP RECEIPT";
-  const dt = p.get("date") || new Date().toLocaleDateString('en-IN');
-  const rno = p.get("rno") || ("DFC-" + String(Date.now()).slice(-5));
+  const receiptId = (p.get("id") || "").trim();
 
-  document.getElementById("r-type").innerText = type.toUpperCase();
-  document.getElementById("c-name").innerText = name;
-  document.getElementById("c-phone").innerText = "📞 " + mobile;
-  document.getElementById("c-addr").innerText = "📍 " + addr;
-  document.getElementById("r-no").innerText = "#" + rno;
-  document.getElementById("r-date").innerText = dt;
-  document.getElementById("r-pack").innerText = pack;
-  document.getElementById("r-start").innerText = start;
-  document.getElementById("r-end").innerText = end;
-  document.getElementById("r-mode").innerText = mode;
-  document.getElementById("r-amt").innerText = "₹" + Number(amt).toLocaleString('en-IN');
+  function fillReceipt(d) {
+    document.getElementById("r-type").innerText = (d.type || "MEMBERSHIP RECEIPT").toUpperCase();
+    document.getElementById("c-name").innerText = d.name || "Member";
+    document.getElementById("c-phone").innerText = "📞 " + (d.mobile || "-");
+    document.getElementById("c-addr").innerText = "📍 " + (d.address || "Not provided");
+    document.getElementById("r-no").innerText = d.receiptNo || "-";
+    document.getElementById("r-date").innerText = d.date || "-";
+    document.getElementById("r-pack").innerText = d.pack || "-";
+    document.getElementById("r-start").innerText = d.startDate || "-";
+    document.getElementById("r-end").innerText = d.endDate || "-";
+    document.getElementById("r-mode").innerText = d.mode || "UPI";
+    document.getElementById("r-amt").innerText = "₹" + Number(d.amount || 0).toLocaleString('en-IN');
 
-  if (photo && photo.startsWith("http")) {
-    document.getElementById("c-photo").innerHTML = '<img src="' + photo + '" crossorigin="anonymous">';
-  } else {
-    document.getElementById("c-photo").innerText = name.charAt(0).toUpperCase();
+    if (d.photo && d.photo.startsWith("http")) {
+      document.getElementById("c-photo").innerHTML = '<img src="' + d.photo + '" crossorigin="anonymous">';
+    } else {
+      document.getElementById("c-photo").innerText = (d.name || "M").charAt(0).toUpperCase();
+    }
+  }
+
+  async function initReceipt() {
+    if (receiptId) {
+      document.getElementById("receipt-capture").style.display = "none";
+      document.getElementById("action-btns").style.display = "none";
+      document.getElementById("loading-msg").style.display = "block";
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+        const pays = data.payments || [];
+        const match = pays.find(x => String(x.receiptNo || "").toLowerCase() === receiptId.toLowerCase());
+        document.getElementById("loading-msg").style.display = "none";
+        if (!match) {
+          document.getElementById("invalid-msg").style.display = "block";
+          return;
+        }
+        fillReceipt(match);
+        document.getElementById("receipt-capture").style.display = "block";
+        document.getElementById("action-btns").style.display = "grid";
+      } catch (e) {
+        document.getElementById("loading-msg").innerText = "⚠️ Network error loading receipt.";
+      }
+    } else {
+      fillReceipt({
+        name: p.get("name"), mobile: p.get("mobile"), address: p.get("address"),
+        photo: p.get("photo"), pack: p.get("pack"), startDate: p.get("start"),
+        endDate: p.get("end"), amount: p.get("amount"), mode: p.get("mode"),
+        type: p.get("type"), date: p.get("date"), receiptNo: p.get("rno") || "-"
+      });
+    }
   }
 
   async function downloadReceipt() {
@@ -119,7 +144,7 @@
     try {
       const canvas = await html2canvas(document.getElementById("receipt-capture"), { useCORS: true, scale: 2 });
       const link = document.createElement("a");
-      link.download = "Receipt_" + name.replace(/\s+/g, "_") + ".png";
+      link.download = "Receipt_" + (document.getElementById("r-no").innerText || "DFC") + ".png";
       link.href = canvas.toDataURL("image/png");
       link.click();
     } catch (e) {
@@ -128,6 +153,8 @@
     btn.innerText = "📥 Download Image";
     btn.disabled = false;
   }
+
+  initReceipt();
 </script>
 </body>
 </html>

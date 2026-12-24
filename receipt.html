@@ -1,11 +1,9 @@
- <!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Official Receipt - Demo Fitness Club</title>
-  <meta property="og:title" content="Official Membership Receipt - Demo Fitness Club">
-  <meta property="og:description" content="Demo Fitness Club · Barwa Rajapakar, Pin: 274407, Uttar Pradesh, India">
+  <title>Official Membership Receipt</title>
   <style>
     *{box-sizing:border-box}
     body{font-family:Arial,sans-serif;background:#e5e7eb;margin:0;padding:16px;color:#111827}
@@ -36,13 +34,13 @@
 <body>
 <div class="wrap">
   <div id="loading-msg" style="text-align:center;padding:30px;font-weight:bold;color:#374151;display:none">⏳ Verifying Official Receipt...</div>
-  <div id="invalid-msg" style="text-align:center;padding:30px;background:#fee2e2;color:#b91c1c;border-radius:16px;font-weight:bold;display:none">❌ INVALID / FAKE RECEIPT<br><span style="font-size:12px;font-weight:normal">This receipt number was not found in Demo Fitness Club records.</span></div>
+  <div id="invalid-msg" style="text-align:center;padding:30px;background:#fee2e2;color:#b91c1c;border-radius:16px;font-weight:bold;display:none">❌ INVALID / FAKE RECEIPT<br><span style="font-size:12px;font-weight:normal">This receipt number was not found in official gym records.</span></div>
 
   <div class="receipt-card" id="receipt-capture">
     <div class="r-header">
-      <div class="r-logo">DF</div>
-      <div class="r-gym">Demo Fitness Club</div>
-      <div class="r-addr">Barwa Rajapakar, Pin: 274407, Uttar Pradesh, India</div>
+      <div class="r-logo" id="r-logo">GY</div>
+      <div class="r-gym" id="r-gym">Fitness Club</div>
+      <div class="r-addr" id="r-addr">-</div>
       <div class="r-badge" id="r-type">OFFICIAL RECEIPT</div>
     </div>
     <div class="r-body">
@@ -70,7 +68,7 @@
 
     <div class="r-footer">
       <div style="font-weight:bold;color:#b91c1c;font-size:12px;margin-bottom:3px">⚠️ Note: Non-refundable Fees</div>
-      ✅ Verified Digital Receipt · <b>Demo Fitness Club</b><br>
+      ✅ Verified Digital Receipt · <b id="r-footer-gym">Fitness Club</b><br>
       This is a computer-generated official membership receipt.
     </div>
   </div>
@@ -80,12 +78,42 @@
     <button class="btn btn-pr" onclick="window.print()">🖨️ Print / PDF</button>
   </div>
 </div>
+<script type="module">
+  const FB_BASE = atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yLw==");
+  const { initializeApp } = await import(FB_BASE + "firebase-app.js");
+  const { getFirestore, doc, getDoc } = await import(FB_BASE + "firebase-firestore.js");
 
-<script>
-  const SCRIPT_URL = atob("aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6aDJDRFlnV0Q3R3NfRTdTSGRFYnVncHpwclpyS3I4WE9NNW1qakJ2NG9ZZEhjQTFmS3ItU3dWTG5WRmNvMkd4VVkvZXhlYw==");
+  const firebaseConfig = {
+    apiKey: "AIzaSyCgHx9IB_0o-BrlMOt-5V0tFYvLm2DPxio",
+    authDomain: atob("Z3ltLW1hbmFnZXItcHJvLWIxZjYyLmZpcmViYXNlYXBwLmNvbQ=="),
+    projectId: "gym-manager-pro-b1f62",
+    storageBucket: "gym-manager-pro-b1f62.firebasestorage.app",
+    messagingSenderId: "24883588948",
+    appId: "1:24883588948:web:67094269bb050bcc3de2c1"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
   const p = new URLSearchParams(window.location.search);
   const receiptId = (p.get("id") || "").trim();
   let currentReceipt = {};
+  let gymInfo = { name: "Fitness Club", address: "", initials: "FC" };
+
+  function getInitials(name) {
+    const words = String(name || "FC").trim().split(/\s+/);
+    if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+    return String(name || "FC").slice(0, 2).toUpperCase();
+  }
+
+  function applyGymHeader(gName, gAddr) {
+    gymInfo = { name: gName || "Fitness Club", address: gAddr || "", initials: getInitials(gName) };
+    document.title = "Official Receipt - " + gymInfo.name;
+    document.getElementById("r-logo").innerText = gymInfo.initials;
+    document.getElementById("r-gym").innerText = gymInfo.name;
+    document.getElementById("r-addr").innerText = gymInfo.address;
+    document.getElementById("r-footer-gym").innerText = gymInfo.name;
+  }
 
   function fillReceipt(d) {
     currentReceipt = d;
@@ -114,15 +142,21 @@
       document.getElementById("action-btns").style.display = "none";
       document.getElementById("loading-msg").style.display = "block";
       try {
-        const res = await fetch(SCRIPT_URL);
-        const data = await res.json();
-        const pays = data.payments || new Array();
-        const match = pays.find(x => String(x.receiptNo || "").toLowerCase() === receiptId.toLowerCase());
-        document.getElementById("loading-msg").style.display = "none";
-        if (!match) {
+        const paySnap = await getDoc(doc(db, "payments", receiptId));
+        if (!paySnap.exists()) {
+          document.getElementById("loading-msg").style.display = "none";
           document.getElementById("invalid-msg").style.display = "block";
           return;
         }
+        const match = paySnap.data();
+        if (match.gymName) {
+          applyGymHeader(match.gymName, match.gymAddress || "");
+        } else if (match.gymId) {
+          const gSnap = await getDoc(doc(db, "gyms", match.gymId));
+          if (gSnap.exists()) applyGymHeader(gSnap.data().name, gSnap.data().address);
+        }
+
+        document.getElementById("loading-msg").style.display = "none";
         fillReceipt(match);
         document.getElementById("receipt-capture").style.display = "block";
         document.getElementById("action-btns").style.display = "grid";
@@ -130,6 +164,7 @@
         document.getElementById("loading-msg").innerText = "⚠️ Network error loading receipt.";
       }
     } else {
+      applyGymHeader(p.get("gname") || "Demo Fitness Club", p.get("gaddr") || "Barwa Rajapakar, Uttar Pradesh");
       fillReceipt({
         name: p.get("name"), mobile: p.get("mobile"), address: p.get("address"),
         photo: p.get("photo"), pack: p.get("pack"), startDate: p.get("start"),
@@ -139,7 +174,7 @@
     }
   }
 
-  function downloadReceipt() {
+  window.downloadReceipt = function() {
     const d = currentReceipt;
     const c = document.createElement("canvas");
     c.width = 760; c.height = 1010;
@@ -156,14 +191,14 @@
     ctx.fillStyle = "#1a2e05";
     ctx.font = "bold 30px Arial";
     ctx.textAlign = "center";
-    ctx.fillText("DF", 380, 70);
+    ctx.fillText(gymInfo.initials, 380, 70);
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 34px Arial";
-    ctx.fillText("Demo Fitness Club", 380, 132);
+    ctx.fillText(gymInfo.name, 380, 132);
     ctx.fillStyle = "#d4d4d8";
     ctx.font = "19px Arial";
-    ctx.fillText("Barwa Rajapakar, Pin: 274407, Uttar Pradesh, India", 380, 165);
+    ctx.fillText(gymInfo.address.slice(0, 56), 380, 165);
 
     ctx.fillStyle = "#bef264";
     ctx.fillRect(250, 182, 260, 34);
@@ -201,12 +236,12 @@
       ctx.textAlign = "left";
       ctx.fillStyle = "#6b7280";
       ctx.font = "22px Arial";
-      ctx.fillText(r.at(0), 50, y);
+      ctx.fillText(r[0], 50, y);
 
       ctx.textAlign = "right";
-      ctx.fillStyle = r.at(2);
+      ctx.fillStyle = r[2];
       ctx.font = "bold 22px Arial";
-      ctx.fillText(String(r.at(1)), 710, y);
+      ctx.fillText(String(r[1]), 710, y);
 
       ctx.strokeStyle = "#e5e7eb";
       ctx.beginPath(); ctx.moveTo(50, y + 18); ctx.lineTo(710, y + 18); ctx.stroke();
@@ -231,15 +266,16 @@
 
     ctx.fillStyle = "#6b7280";
     ctx.font = "16px Arial";
-    ctx.fillText("Verified Digital Receipt · Demo Fitness Club", 380, 978);
+    ctx.fillText("Verified Digital Receipt · " + gymInfo.name, 380, 978);
 
     const link = document.createElement("a");
-    link.download = "Receipt_" + (d.receiptNo || "DFC") + ".png";
+    link.download = "Receipt_" + (d.receiptNo || "GYM") + ".png";
     link.href = c.toDataURL("image/png");
     link.click();
-  }
+  };
 
   initReceipt();
 </script>
 </body>
 </html>
+

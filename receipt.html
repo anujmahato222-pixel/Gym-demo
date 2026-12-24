@@ -25,7 +25,7 @@
     .lbl{color:#6b7280}
     .val{font-weight:bold;color:#111827;text-align:right;max-width:62%}
     .amt-box{background:#dcfce7;border:1px solid #86efac;border-radius:12px;padding:12px 14px;margin-top:14px;display:flex;justify-content:space-between;align-items:center}
-    .r-footer{background:#f9fafb;padding:12px 18px;text-align:center;font-size:11px;color:#6b7280;border-top:1px solid #e5e7eb}
+    .r-footer{background:#f9fafb;padding:12px 18px;text-align:center;font-size:11px;color:#6b7280;border-top:1px solid #e5e7eb;line-height:1.5}
     .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
     .btn{padding:13px;border:none;border-radius:12px;font-size:14px;font-weight:bold;cursor:pointer;text-align:center}
     .btn-dl{background:#16a34a;color:#fff}
@@ -69,6 +69,7 @@
     </div>
 
     <div class="r-footer">
+      <div style="font-weight:bold;color:#b91c1c;font-size:12px;margin-bottom:3px">⚠️ Note: Non-refundable Fees</div>
       ✅ Verified Digital Receipt · <b>Demo Fitness Club</b><br>
       This is a computer-generated official membership receipt.
     </div>
@@ -141,11 +142,11 @@
   function downloadReceipt() {
     const d = currentReceipt;
     const c = document.createElement("canvas");
-    c.width = 760; c.height = 980;
+    c.width = 760; c.height = 1010;
     const ctx = c.getContext("2d");
 
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, 760, 980);
+    ctx.fillRect(0, 0, 760, 1010);
 
     ctx.fillStyle = "#18181b";
     ctx.fillRect(0, 0, 760, 230);
@@ -224,9 +225,13 @@
     ctx.fillText("₹" + Number(d.amount || 0).toLocaleString('en-IN'), 695, 876);
 
     ctx.textAlign = "center";
+    ctx.fillStyle = "#b91c1c";
+    ctx.font = "bold 19px Arial";
+    ctx.fillText("Note: Non-refundable Fees", 380, 945);
+
     ctx.fillStyle = "#6b7280";
-    ctx.font = "17px Arial";
-    ctx.fillText("Verified Digital Receipt · Demo Fitness Club", 380, 945);
+    ctx.font = "16px Arial";
+    ctx.fillText("Verified Digital Receipt · Demo Fitness Club", 380, 978);
 
     const link = document.createElement("a");
     link.download = "Receipt_" + (d.receiptNo || "DFC") + ".png";

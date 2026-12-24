@@ -80,13 +80,14 @@
   </div>
 </div>
 
-<script src="https://cloudflare.com"></script>
 <script>
   const SCRIPT_URL = atob("aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6aDJDRFlnV0Q3R3NfRTdTSGRFYnVncHpwclpyS3I4WE9NNW1qakJ2NG9ZZEhjQTFmS3ItU3dWTG5WRmNvMkd4VVkvZXhlYw==");
   const p = new URLSearchParams(window.location.search);
   const receiptId = (p.get("id") || "").trim();
+  let currentReceipt = {};
 
   function fillReceipt(d) {
+    currentReceipt = d;
     document.getElementById("r-type").innerText = (d.type || "MEMBERSHIP RECEIPT").toUpperCase();
     document.getElementById("c-name").innerText = d.name || "Member";
     document.getElementById("c-phone").innerText = "📞 " + (d.mobile || "-");
@@ -100,7 +101,7 @@
     document.getElementById("r-amt").innerText = "₹" + Number(d.amount || 0).toLocaleString('en-IN');
 
     if (d.photo && d.photo.startsWith("http")) {
-      document.getElementById("c-photo").innerHTML = '<img src="' + d.photo + '" crossorigin="anonymous">';
+      document.getElementById("c-photo").innerHTML = '<img src="' + d.photo + '">';
     } else {
       document.getElementById("c-photo").innerText = (d.name || "M").charAt(0).toUpperCase();
     }
@@ -114,7 +115,7 @@
       try {
         const res = await fetch(SCRIPT_URL);
         const data = await res.json();
-        const pays = data.payments || [];
+        const pays = data.payments || new Array();
         const match = pays.find(x => String(x.receiptNo || "").toLowerCase() === receiptId.toLowerCase());
         document.getElementById("loading-msg").style.display = "none";
         if (!match) {
@@ -137,21 +138,100 @@
     }
   }
 
-  async function downloadReceipt() {
-    const btn = document.getElementById("dl-btn");
-    btn.innerText = "Saving PNG...";
-    btn.disabled = true;
-    try {
-      const canvas = await html2canvas(document.getElementById("receipt-capture"), { useCORS: true, scale: 2 });
-      const link = document.createElement("a");
-      link.download = "Receipt_" + (document.getElementById("r-no").innerText || "DFC") + ".png";
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    } catch (e) {
-      alert("Could not save image automatically. Use Print / PDF or take a screenshot!");
-    }
-    btn.innerText = "📥 Download Image";
-    btn.disabled = false;
+  function downloadReceipt() {
+    const d = currentReceipt;
+    const c = document.createElement("canvas");
+    c.width = 760; c.height = 980;
+    const ctx = c.getContext("2d");
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, 760, 980);
+
+    ctx.fillStyle = "#18181b";
+    ctx.fillRect(0, 0, 760, 230);
+
+    ctx.fillStyle = "#bef264";
+    ctx.fillRect(340, 28, 80, 64);
+    ctx.fillStyle = "#1a2e05";
+    ctx.font = "bold 30px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("DF", 380, 70);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 34px Arial";
+    ctx.fillText("Demo Fitness Club", 380, 132);
+    ctx.fillStyle = "#d4d4d8";
+    ctx.font = "19px Arial";
+    ctx.fillText("Barwa Rajapakar, Pin: 274407, Uttar Pradesh, India", 380, 165);
+
+    ctx.fillStyle = "#bef264";
+    ctx.fillRect(250, 182, 260, 34);
+    ctx.fillStyle = "#1a2e05";
+    ctx.font = "bold 17px Arial";
+    ctx.fillText((d.type || "OFFICIAL RECEIPT").toUpperCase(), 380, 205);
+
+    ctx.fillStyle = "#f9fafb";
+    ctx.fillRect(40, 255, 680, 130);
+    ctx.strokeStyle = "#e5e7eb";
+    ctx.strokeRect(40, 255, 680, 130);
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#111827";
+    ctx.font = "bold 28px Arial";
+    ctx.fillText(d.name || "Member", 70, 302);
+    ctx.fillStyle = "#374151";
+    ctx.font = "21px Arial";
+    ctx.fillText("Phone: " + (d.mobile || "-"), 70, 336);
+    ctx.fillStyle = "#6b7280";
+    ctx.font = "19px Arial";
+    ctx.fillText("Address: " + String(d.address || "Not provided").slice(0, 48), 70, 368);
+
+    const rows = [
+      ["Invoice / Receipt No.", d.receiptNo || "-", "#15803d"],
+      ["Issue Date", d.date || "-", "#111827"],
+      ["Membership Plan", d.pack || "-", "#111827"],
+      ["Starting Date", d.startDate || "-", "#15803d"],
+      ["Ending Date", d.endDate || "-", "#b91c1c"],
+      ["Payment Mode", d.mode || "UPI", "#111827"]
+    ];
+
+    let y = 445;
+    rows.forEach(r => {
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#6b7280";
+      ctx.font = "22px Arial";
+      ctx.fillText(r.at(0), 50, y);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = r.at(2);
+      ctx.font = "bold 22px Arial";
+      ctx.fillText(String(r.at(1)), 710, y);
+
+      ctx.strokeStyle = "#e5e7eb";
+      ctx.beginPath(); ctx.moveTo(50, y + 18); ctx.lineTo(710, y + 18); ctx.stroke();
+      y += 64;
+    });
+
+    ctx.fillStyle = "#dcfce7";
+    ctx.fillRect(40, 825, 680, 80);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#14532d";
+    ctx.font = "bold 24px Arial";
+    ctx.fillText("Total Amount Paid", 65, 873);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#15803d";
+    ctx.font = "bold 34px Arial";
+    ctx.fillText("₹" + Number(d.amount || 0).toLocaleString('en-IN'), 695, 876);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#6b7280";
+    ctx.font = "17px Arial";
+    ctx.fillText("Verified Digital Receipt · Demo Fitness Club", 380, 945);
+
+    const link = document.createElement("a");
+    link.download = "Receipt_" + (d.receiptNo || "DFC") + ".png";
+    link.href = c.toDataURL("image/png");
+    link.click();
   }
 
   initReceipt();

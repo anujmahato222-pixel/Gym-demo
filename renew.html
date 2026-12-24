@@ -1,13 +1,9 @@
- <!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Demo Fitness Club - Renew Membership</title>
-  <meta property="og:title" content="Demo Fitness Club - Renew Membership">
-  <meta property="og:description" content="Scan the UPI QR code & submit your payment receipt to extend your gym membership.">
-  <meta property="og:image" content="https://github.io">
-  <meta property="og:url" content="https://github.io">
+  <title>Renew Membership</title>
   <style>
     *{box-sizing:border-box}
     body{font-family:Arial,sans-serif;background:#f4f6f9;margin:0;padding:15px}
@@ -22,62 +18,120 @@
     .qr-box img{width:200px;height:200px;object-fit:contain;border-radius:8px;background:#fff;padding:5px;border:1px solid #eee}
     .upi-copy{background:#e5e7eb;padding:8px;border-radius:6px;font-size:14px;margin-top:8px;font-weight:bold;color:#111}
     .hidden{display:none}
+    .loader-box{text-align:center;padding:40px 10px;color:#555;font-weight:bold}
   </style>
 </head>
 <body>
 <div class="container">
-  <h2>🔄 Renew Membership</h2>
-  <p style="text-align:center;font-size:13px;color:#555;margin-top:-6px">Demo Fitness Club · Barwa Rajapakar</p>
+  <div id="loadingBox" class="loader-box">⏳ Loading Gym Details...</div>
 
-  <div id="form-box">
-    <div class="qr-box">
-      <p style="margin:0 0 8px;font-size:13px;color:#555">Scan QR using PhonePe, GPay, Paytm or BHIM</p>
-      <img src="WhatsApp Image 2026-12-22 at 7.15.29 PM.jpeg" alt="Gym UPI QR">
-      <div class="upi-copy">UPI ID: anujmahato2007@okhdfcbank</div>
+  <div id="mainApp" class="hidden">
+    <h2>🔄 Renew Membership</h2>
+    <p id="gymSubtitle" style="text-align:center;font-size:13px;color:#555;margin-top:-6px">Loading...</p>
+
+    <div id="form-box">
+      <div class="qr-box">
+        <p style="margin:0 0 8px;font-size:13px;color:#555">Scan QR using PhonePe, GPay, Paytm or BHIM</p>
+        <img id="qrImg" src="" alt="Gym UPI QR">
+        <div class="upi-copy" id="upiText">UPI ID: Loading...</div>
+      </div>
+
+      <label>Registered Mobile Number (10 digits) *</label>
+      <input type="tel" id="mobile" placeholder="Enter your registered mobile no." maxlength="10" required>
+
+      <label>Your Name (Optional if already registered)</label>
+      <input type="text" id="name" placeholder="Enter your name">
+
+      <label>Select Renewal Plan *</label>
+      <select id="pack" onchange="updateUpiLink()"></select>
+
+      <a id="upiAppBtn" class="btn btn-upi" href="#">📲 Tap to Pay via UPI App</a>
+
+      <label>Enter 12-Digit UPI Ref / UTR No. *</label>
+      <input type="text" id="utr" placeholder="e.g. 412345678901" maxlength="16" required>
+
+      <label>Upload Payment Screenshot *</label>
+      <input type="file" id="screenshot" accept="image/*" required>
+
+      <button class="btn btn-success" id="submitBtn" onclick="submitRenewal()">✅ Submit Renewal Request</button>
     </div>
 
-    <label>Registered Mobile Number (10 digits) *</label>
-    <input type="tel" id="mobile" placeholder="Enter your registered mobile no." maxlength="10" required>
-
-    <label>Your Name (Optional if already registered)</label>
-    <input type="text" id="name" placeholder="Enter your name">
-
-    <label>Select Renewal Plan *</label>
-    <select id="pack" onchange="updateUpiLink()">
-      <option value="Monthly - ₹500" data-price="500">Monthly - ₹500</option>
-      <option value="Quarterly - ₹1,400" data-price="1400">Quarterly - ₹1,400</option>
-      <option value="6-Monthly - ₹2,500" data-price="2500">6-Monthly - ₹2,500</option>
-      <option value="Yearly - ₹4,500" data-price="4500">Yearly - ₹4,500</option>
-    </select>
-
-    <a id="upiAppBtn" class="btn btn-upi" href="#">📲 Tap to Pay ₹500 via UPI App</a>
-
-    <label>Enter 12-Digit UPI Ref / UTR No. *</label>
-    <input type="text" id="utr" placeholder="e.g. 412345678901" maxlength="16" required>
-
-    <label>Upload Payment Screenshot *</label>
-    <input type="file" id="screenshot" accept="image/*" required>
-
-    <button class="btn btn-success" id="submitBtn" onclick="submitRenewal()">✅ Submit Renewal Request</button>
-  </div>
-  <div id="done-box" class="hidden" style="text-align:center;padding:20px 0">
-    <h2 style="color:#16a34a">🎉 Renewal Submitted!</h2>
-    <p style="color:#444;line-height:1.5">Thank you! Your renewal screenshot has been sent to the gym owner.<br><br>Once approved, you will receive your <b>WhatsApp Official Receipt</b> with your extended validity date!</p>
+    <div id="done-box" class="hidden" style="text-align:center;padding:20px 0">
+      <h2 style="color:#16a34a">🎉 Renewal Submitted!</h2>
+      <p style="color:#444;line-height:1.5">Thank you! Your renewal screenshot has been sent to the gym owner.<br><br>Once approved, you will receive your <b>WhatsApp Official Receipt</b> with your extended validity date!</p>
+    </div>
   </div>
 </div>
+<script type="module">
+  const FB_BASE = atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yLw==");
+  const { initializeApp } = await import(FB_BASE + "firebase-app.js");
+  const { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } = await import(FB_BASE + "firebase-firestore.js");
 
-<script>
-  const SCRIPT_URL = atob("aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6aDJDRFlnV0Q3R3NfRTdTSGRFYnVncHpwclpyS3I4WE9NNW1qakJ2NG9ZZEhjQTFmS3ItU3dWTG5WRmNvMkd4VVkvZXhlYw==");
-  const IMGBB_URL = atob("aHR0cHM6Ly9hcGkuaW1nYmIuY29tLzEvdXBsb2FkP2tleT0zNDllMDdiOWZhOTM1ZGJjZjNhZTg5ZjVjMWYyOGQwYQ==");
-  const UPI_ID = "anujmahato2007@okhdfcbank";
+  const firebaseConfig = {
+    apiKey: "AIzaSyCgHx9IB_0o-BrlMOt-5V0tFYvLm2DPxio",
+    authDomain: atob("Z3ltLW1hbmFnZXItcHJvLWIxZjYyLmZpcmViYXNlYXBwLmNvbQ=="),
+    projectId: "gym-manager-pro-b1f62",
+    storageBucket: "gym-manager-pro-b1f62.firebasestorage.app",
+    messagingSenderId: "24883588948",
+    appId: "1:24883588948:web:67094269bb050bcc3de2c1"
+  };
 
-  function updateUpiLink() {
-    const sel = document.getElementById('pack');
-    const opt = sel.options.item(sel.selectedIndex);
-    const price = opt.getAttribute('data-price');
-    document.getElementById('upiAppBtn').innerText = "📲 Tap to Pay ₹" + price + " via UPI App";
-    document.getElementById('upiAppBtn').href = "upi://pay?pa=" + UPI_ID + "&pn=Demo%20Fitness%20Club&am=" + price + "&cu=INR&tn=" + encodeURIComponent("Gym Renewal Fee");
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const gymId = (urlParams.get('gym') || 'demofitness').trim().toLowerCase();
+  let gymData = null;
+
+  async function initGym() {
+    try {
+      const snap = await getDoc(doc(db, "gyms", gymId));
+      if (!snap.exists() || snap.data().isActive === false) {
+        document.getElementById('loadingBox').innerText = "❌ Gym not found or inactive. Please check your link.";
+        return;
+      }
+      gymData = snap.data();
+      document.title = gymData.name + " - Renew Membership";
+      document.getElementById('gymSubtitle').innerText = gymData.name + (gymData.address ? " · " + gymData.address : "");
+      document.getElementById('upiText').innerText = "UPI ID: " + gymData.upiId;
+
+      const plans = [
+        { label: "Monthly", months: 1, price: Number(gymData.plan1m || 500) },
+        { label: "Quarterly (3M)", months: 3, price: Number(gymData.plan3m || 1400) },
+        { label: "Half-Yearly (6M)", months: 6, price: Number(gymData.plan6m || 2500) },
+        { label: "Yearly (12M)", months: 12, price: Number(gymData.plan12m || 4500) }
+      ];
+
+      const packSel = document.getElementById('pack');
+      packSel.innerHTML = "";
+      plans.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = `${p.label} - ₹${p.price}`;
+        opt.setAttribute('data-price', p.price);
+        opt.setAttribute('data-months', p.months);
+        opt.innerText = `${p.label} - ₹${p.price}`;
+        packSel.appendChild(opt);
+      });
+
+      updateUpiLink();
+      document.getElementById('loadingBox').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+    } catch (e) {
+      document.getElementById('loadingBox').innerText = "⚠️ Error loading gym. Check internet connection.";
+    }
   }
+
+  window.updateUpiLink = function() {
+    if (!gymData) return;
+    const sel = document.getElementById('pack');
+    const opt = sel.options[sel.selectedIndex];
+    const price = opt.getAttribute('data-price');
+    const upiUri = `upi://pay?pa=${encodeURIComponent(gymData.upiId)}&pn=${encodeURIComponent(gymData.name)}&am=${price}&cu=INR&tn=${encodeURIComponent("Gym Renewal Fee")}`;
+
+    document.getElementById('upiAppBtn').innerText = "📲 Tap to Pay ₹" + price + " via UPI App";
+    document.getElementById('upiAppBtn').href = upiUri;
+    document.getElementById('qrImg').src = atob("aHR0cHM6Ly9hcGkucXJzZXJ2ZXIuY29tL3YxL2NyZWF0ZS1xci1jb2RlLz9zaXplPTIyMHgyMjAmZGF0YT0=") + encodeURIComponent(upiUri);
+  };
 
   function compressImage(file) {
     return new Promise(resolve => {
@@ -105,13 +159,13 @@
     const smallBlob = await compressImage(file);
     const fd = new FormData();
     fd.append("image", smallBlob, "renew.jpg");
-    const res = await fetch(IMGBB_URL, { method: "POST", body: fd });
+    const res = await fetch(atob("aHR0cHM6Ly9hcGkuaW1nYmIuY29tLzEvdXBsb2FkP2tleT0=") + gymData.imgbbKey, { method: "POST", body: fd });
     const data = await res.json();
     if (data.success) return data.data.url;
     throw new Error("Image upload failed");
   }
 
-  async function submitRenewal() {
+  window.submitRenewal = async function() {
     const mob = document.getElementById('mobile').value.trim();
     const utr = document.getElementById('utr').value.trim();
     const ssInput = document.getElementById('screenshot');
@@ -124,32 +178,36 @@
     btn.innerText = "⏳ Fast Uploading...";
 
     try {
-      const ssUrl = await uploadToImgBB(ssInput.files.item(0));
+      const ssUrl = await uploadToImgBB(ssInput.files[0]);
       btn.innerText = "⏳ Submitting...";
-      const payload = {
-        action: "self_renew",
+      const sel = document.getElementById('pack');
+      const opt = sel.options[sel.selectedIndex];
+
+      await addDoc(collection(db, "applications"), {
+        gymId: gymId,
+        type: "Renewal",
+        status: "Pending",
+        name: document.getElementById('name').value.trim() || "Existing Member",
         mobile: mob,
-        name: document.getElementById('name').value.trim(),
-        pack: document.getElementById('pack').value,
+        pack: sel.value,
+        amount: Number(opt.getAttribute('data-price')),
+        months: Number(opt.getAttribute('data-months')),
         utr: utr,
-        screenshotUrl: ssUrl
-      };
-      await fetch(SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify(payload)
+        screenshotUrl: ssUrl,
+        createdAt: serverTimestamp()
       });
+
       document.getElementById('form-box').classList.add('hidden');
       document.getElementById('done-box').classList.remove('hidden');
     } catch (e) {
-      alert("Upload error: Please check internet and try again.");
+      alert("Error: " + e.message);
       btn.disabled = false;
       btn.innerText = "✅ Submit Renewal Request";
     }
-  }
+  };
 
-  updateUpiLink();
+  initGym();
 </script>
 </body>
 </html>
+

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Demo Fitness Club - Registration</title>
+  <title>Gym Registration</title>
   <style>
     *{box-sizing:border-box}
     body{font-family:Arial,sans-serif;background:#f4f6f9;margin:0;padding:15px}
@@ -20,67 +20,121 @@
     .upi-copy{background:#e5e7eb;padding:8px;border-radius:6px;font-size:14px;margin-top:8px;font-weight:bold;color:#111}
     .hidden{display:none}
     .step-badge{background:#dbeafe;color:#1d4ed8;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+    .loader-box{text-align:center;padding:40px 10px;color:#555;font-weight:bold}
   </style>
 </head>
 <body>
 <div class="container">
-  <h2>🏋️ Demo Fitness Club</h2>
+  <div id="loadingBox" class="loader-box">⏳ Loading Gym Details...</div>
 
-  <div id="step1">
-    <span class="step-badge">Step 1 of 2: Member Details</span>
-    <label>Full Name *</label><input type="text" id="name" placeholder="Enter your full name" required>
-    <label>Mobile Number (WhatsApp) *</label><input type="tel" id="mobile" placeholder="e.g. 9876543210" maxlength="10" required>
-    <label>Age *</label><input type="number" id="age" placeholder="Enter your age" min="12" max="80" required>
-    <label>Gender *</label>
-    <select id="gender"><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select>
-    <label>Gym Experience *</label>
-    <select id="experience"><option value="New to Gym">New to Gym (Beginner)</option><option value="Experienced">Experienced</option></select>
-    <label>Full Residential Address *</label>
-    <textarea id="address" rows="2" placeholder="Village/Mohalla, Post, District, Pin Code..." required></textarea>
-    <label>Select Membership Pack *</label>
-    <select id="pack">
-      <option value="Monthly - ₹500" data-price="500">Monthly - ₹500</option>
-      <option value="Quarterly - ₹1,400" data-price="1400">Quarterly - ₹1,400</option>
-      <option value="6-Monthly - ₹2,500" data-price="2500">6-Monthly - ₹2,500</option>
-      <option value="Yearly - ₹4,500" data-price="4500">Yearly - ₹4,500</option>
-    </select>
-    <label>Upload Your Photo (Optional)</label><input type="file" id="memberPhoto" accept="image/*">
-    <button class="btn btn-primary" onclick="goToPayment()">Proceed to Payment ➔</button>
-  </div>
-  <div id="step2" class="hidden">
-    <span class="step-badge">Step 2 of 2: Complete Payment</span>
-    <p id="summary" style="font-weight:bold;color:#1d4ed8;background:#eff6ff;padding:10px;border-radius:8px;font-size:14px"></p>
+  <div id="mainApp" class="hidden">
+    <h2 id="gymTitle">🏋️ Gym Registration</h2>
 
-    <div class="qr-box">
-      <p style="margin:0 0 8px;font-size:13px;color:#555">Scan QR using PhonePe, GPay, Paytm or BHIM</p>
-      <img src="WhatsApp Image 2026-12-22 at 7.15.29 PM.jpeg" alt="Gym UPI QR">
-      <div class="upi-copy">UPI ID: anujmahato2007@okhdfcbank</div>
+    <div id="step1">
+      <span class="step-badge">Step 1 of 2: Member Details</span>
+      <label>Full Name *</label><input type="text" id="name" placeholder="Enter your full name" required>
+      <label>Mobile Number (WhatsApp) *</label><input type="tel" id="mobile" placeholder="e.g. 9876543210" maxlength="10" required>
+      <label>Age *</label><input type="number" id="age" placeholder="Enter your age" min="12" max="80" required>
+      <label>Gender *</label>
+      <select id="gender"><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select>
+      <label>Gym Experience *</label>
+      <select id="experience"><option value="New to Gym">New to Gym (Beginner)</option><option value="Experienced">Experienced</option></select>
+      <label>Full Residential Address *</label>
+      <textarea id="address" rows="2" placeholder="Village/Mohalla, Post, District, Pin Code..." required></textarea>
+      <label>Select Membership Pack *</label>
+      <select id="pack"></select>
+      <label>Upload Your Photo (Optional)</label><input type="file" id="memberPhoto" accept="image/*">
+      <button class="btn btn-primary" onclick="goToPayment()">Proceed to Payment ➔</button>
     </div>
 
-    <a id="upiAppBtn" class="btn btn-upi" href="#">📲 Tap to Pay via UPI App</a>
+    <div id="step2" class="hidden">
+      <span class="step-badge">Step 2 of 2: Complete Payment</span>
+      <p id="summary" style="font-weight:bold;color:#1d4ed8;background:#eff6ff;padding:10px;border-radius:8px;font-size:14px"></p>
 
-    <label>Enter 12-Digit UPI Ref / UTR No. *</label>
-    <input type="text" id="utr" placeholder="e.g. 412345678901" maxlength="16" required>
+      <div class="qr-box">
+        <p style="margin:0 0 8px;font-size:13px;color:#555">Scan QR using PhonePe, GPay, Paytm or BHIM</p>
+        <img id="qrImg" src="" alt="Gym UPI QR">
+        <div class="upi-copy" id="upiText">UPI ID: Loading...</div>
+      </div>
 
-    <label>Upload Payment Screenshot *</label>
-    <input type="file" id="screenshot" accept="image/*" required>
+      <a id="upiAppBtn" class="btn btn-upi" href="#">📲 Tap to Pay via UPI App</a>
 
-    <button class="btn btn-success" id="submitBtn" onclick="submitRegistration()">✅ Submit Registration</button>
-    <button class="btn" style="background:#e5e7eb;color:#333;font-size:14px;padding:10px" onclick="backToStep1()">← Edit Details</button>
-  </div>
+      <label>Enter 12-Digit UPI Ref / UTR No. *</label>
+      <input type="text" id="utr" placeholder="e.g. 412345678901" maxlength="16" required>
 
-  <div id="step3" class="hidden" style="text-align:center;padding:20px 0">
-    <h2 style="color:#16a34a">🎉 Registration Submitted!</h2>
-    <p style="color:#444;line-height:1.5">Thank you! Your details and payment screenshot have been sent to the gym owner.<br><br>Once verified, you will receive a <b>WhatsApp Official Receipt</b> with your membership dates!</p>
+      <label>Upload Payment Screenshot *</label>
+      <input type="file" id="screenshot" accept="image/*" required>
+
+      <button class="btn btn-success" id="submitBtn" onclick="submitRegistration()">✅ Submit Registration</button>
+      <button class="btn" style="background:#e5e7eb;color:#333;font-size:14px;padding:10px" onclick="backToStep1()">← Edit Details</button>
+    </div>
+
+    <div id="step3" class="hidden" style="text-align:center;padding:20px 0">
+      <h2 style="color:#16a34a">🎉 Registration Submitted!</h2>
+      <p style="color:#444;line-height:1.5">Thank you! Your details and payment screenshot have been sent to the gym owner.<br><br>Once verified, you will receive a <b>WhatsApp Official Receipt</b> with your membership dates!</p>
+    </div>
   </div>
 </div>
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } from "https://gstatic.com";
 
-<script>
-  const SCRIPT_URL = atob("aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6aDJDRFlnV0Q3R3NfRTdTSGRFYnVncHpwclpyS3I4WE9NNW1qakJ2NG9ZZEhjQTFmS3ItU3dWTG5WRmNvMkd4VVkvZXhlYw==");
-  const IMGBB_URL = atob("aHR0cHM6Ly9hcGkuaW1nYmIuY29tLzEvdXBsb2FkP2tleT0zNDllMDdiOWZhOTM1ZGJjZjNhZTg5ZjVjMWYyOGQwYQ==");
-  const UPI_ID = "anujmahato2007@okhdfcbank";
+  const firebaseConfig = {
+    apiKey: "AIzaSyCgHx9IB_0o-BrlMOt-5V0tFYvLm2DPxio",
+    authDomain: "https://firebaseapp.com",
+    projectId: "gym-manager-pro-b1f62",
+    storageBucket: "gym-manager-pro-b1f62.firebasestorage.app",
+    messagingSenderId: "24883588948",
+    appId: "1:24883588948:web:67094269bb050bcc3de2c1"
+  };
 
-  function goToPayment() {
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const gymId = (urlParams.get('gym') || 'demofitness').trim().toLowerCase();
+  let gymData = null;
+
+  async function initGym() {
+    try {
+      const snap = await getDoc(doc(db, "gyms", gymId));
+      if (!snap.exists() || snap.data().isActive === false) {
+        document.getElementById('loadingBox').innerText = "❌ Gym not found or inactive. Please check your link.";
+        return;
+      }
+      gymData = snap.data();
+      document.title = gymData.name + " - Registration";
+      document.getElementById('gymTitle').innerText = "🏋️ " + gymData.name;
+      document.getElementById('upiText').innerText = "UPI ID: " + gymData.upiId;
+
+      const adm = Number(gymData.admissionFee || 0);
+      const plans = [
+        { label: "Monthly", months: 1, price: Number(gymData.plan1m || 500) + adm },
+        { label: "Quarterly (3M)", months: 3, price: Number(gymData.plan3m || 1400) + adm },
+        { label: "Half-Yearly (6M)", months: 6, price: Number(gymData.plan6m || 2500) + adm },
+        { label: "Yearly (12M)", months: 12, price: Number(gymData.plan12m || 4500) + adm }
+      ];
+
+      const packSel = document.getElementById('pack');
+      packSel.innerHTML = "";
+      plans.forEach(p => {
+        const opt = document.createElement('option');
+        const admText = adm > 0 ? ` (incl. ₹${adm} Adm)` : "";
+        opt.value = `${p.label} - ₹${p.price}`;
+        opt.setAttribute('data-price', p.price);
+        opt.setAttribute('data-months', p.months);
+        opt.innerText = `${p.label} - ₹${p.price}${admText}`;
+        packSel.appendChild(opt);
+      });
+
+      document.getElementById('loadingBox').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+    } catch (e) {
+      document.getElementById('loadingBox').innerText = "⚠️ Error loading gym. Check internet connection.";
+    }
+  }
+
+  window.goToPayment = function() {
     const n = document.getElementById('name').value.trim();
     const m = document.getElementById('mobile').value.trim();
     const a = document.getElementById('age').value.trim();
@@ -90,18 +144,22 @@
       return;
     }
     const sel = document.getElementById('pack');
-    const opt = sel.options.item(sel.selectedIndex);
+    const opt = sel.options[sel.selectedIndex];
     const price = opt.getAttribute('data-price');
+    const upiUri = `upi://pay?pa=${encodeURIComponent(gymData.upiId)}&pn=${encodeURIComponent(gymData.name)}&am=${price}&cu=INR&tn=${encodeURIComponent(n + " Gym Fee")}`;
+
     document.getElementById('summary').innerText = "Member: " + n + " | Pack: " + sel.value;
-    document.getElementById('upiAppBtn').href = "upi://pay?pa=" + UPI_ID + "&pn=Demo%20Fitness%20Club&am=" + price + "&cu=INR&tn=" + encodeURIComponent(n + " Gym Fee");
+    document.getElementById('upiAppBtn').href = upiUri;
+    document.getElementById('qrImg').src = "https://qrserver.com" + encodeURIComponent(upiUri);
+
     document.getElementById('step1').classList.add('hidden');
     document.getElementById('step2').classList.remove('hidden');
-  }
+  };
 
-  function backToStep1() {
+  window.backToStep1 = function() {
     document.getElementById('step2').classList.add('hidden');
     document.getElementById('step1').classList.remove('hidden');
-  }
+  };
 
   function compressImage(file) {
     return new Promise(resolve => {
@@ -129,13 +187,13 @@
     const smallBlob = await compressImage(file);
     const fd = new FormData();
     fd.append("image", smallBlob, "upload.jpg");
-    const res = await fetch(IMGBB_URL, { method: "POST", body: fd });
+    const res = await fetch("https://imgbb.com" + gymData.imgbbKey, { method: "POST", body: fd });
     const data = await res.json();
     if (data.success) return data.data.url;
     throw new Error("Image upload failed");
   }
 
-  async function submitRegistration() {
+  window.submitRegistration = async function() {
     const utr = document.getElementById('utr').value.trim();
     const ssInput = document.getElementById('screenshot');
     if (!utr || utr.length < 6) { alert("Please enter your valid UPI UTR / Reference number!"); return; }
@@ -147,39 +205,43 @@
 
     try {
       const photoInput = document.getElementById('memberPhoto');
-      const ssPromise = uploadToImgBB(ssInput.files.item(0));
-      const phPromise = photoInput.files.length > 0 ? uploadToImgBB(photoInput.files.item(0)) : Promise.resolve("");
-      const resArr = await Promise.all([ssPromise, phPromise]);
+      const ssPromise = uploadToImgBB(ssInput.files[0]);
+      const phPromise = photoInput.files.length > 0 ? uploadToImgBB(photoInput.files[0]) : Promise.resolve("");
+      const [screenshotUrl, photoUrl] = await Promise.all([ssPromise, phPromise]);
 
       btn.innerText = "⏳ Saving...";
-      const payload = {
+      const sel = document.getElementById('pack');
+      const opt = sel.options[sel.selectedIndex];
+
+      await addDoc(collection(db, "applications"), {
+        gymId: gymId,
+        type: "New",
+        status: "Pending",
         name: document.getElementById('name').value.trim(),
         mobile: document.getElementById('mobile').value.trim(),
         age: document.getElementById('age').value.trim(),
         gender: document.getElementById('gender').value,
         experience: document.getElementById('experience').value,
         address: document.getElementById('address').value.trim(),
-        pack: document.getElementById('pack').value,
+        pack: sel.value,
+        amount: Number(opt.getAttribute('data-price')),
+        months: Number(opt.getAttribute('data-months')),
         utr: utr,
-        screenshotUrl: resArr.at(0),
-        photoUrl: resArr.at(1)
-      };
-
-      await fetch(SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify(payload)
+        screenshotUrl: screenshotUrl,
+        photoUrl: photoUrl,
+        createdAt: serverTimestamp()
       });
 
       document.getElementById('step2').classList.add('hidden');
       document.getElementById('step3').classList.remove('hidden');
     } catch (err) {
-      alert("Upload error: Please check internet and try again.");
+      alert("Error: " + err.message);
       btn.disabled = false;
       btn.innerText = "✅ Submit Registration";
     }
-  }
+  };
+
+  initGym();
 </script>
 </body>
 </html>
